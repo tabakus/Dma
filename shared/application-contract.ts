@@ -1,6 +1,7 @@
 /**
- * Контракт формы заявки: общий для браузерной формы (src/components/forms)
+ * Контракт форм заявки и отзыва: общий для браузерных форм (src/components/forms)
  * и серверного обработчика (server/application). Изменения здесь затрагивают обе стороны.
+ * Обе формы отправляются на один адрес; вид формы — поле form_kind (application | review).
  */
 
 /** Без завершающего слэша: так маршрут называет Cloudflare Pages (functions/api/application.ts). */
@@ -19,7 +20,20 @@ export const FIELD = {
   submissionId: 'submission_id',
   /** Honeypot: скрытое поле, которое человек не заполняет. */
   honeypot: 'website',
+  /** Вид формы: application (заявка, по умолчанию) или review (отзыв). */
+  formKind: 'form_kind',
+  /** Отзыв: согласие на публикацию на сайте с указанной подписью. */
+  publishConsent: 'publish_consent',
 } as const;
+
+export const FORM_KINDS = ['application', 'review'] as const;
+export type FormKind = (typeof FORM_KINDS)[number];
+
+/** Куда переходит форма без JavaScript после ответа сервера. */
+export const RESULT_PAGES: Record<FormKind, { success: string; error: string }> = {
+  application: { success: '/anfrage/danke/', error: '/anfrage/fehler/' },
+  review: { success: '/otzyv/danke/', error: '/otzyv/fehler/' },
+};
 
 export const PRODUCT_TYPES = ['course', 'seminar'] as const;
 export type ProductType = (typeof PRODUCT_TYPES)[number];
@@ -31,6 +45,9 @@ export const LIMITS = {
   emailMax: 254,
   phoneMax: 40,
   messageMax: 2000,
+  /** Отзыв: подпись на сайте (например, «Анна К.») и минимальная длина текста. */
+  displayNameMax: 60,
+  reviewMin: 20,
   slugMax: 120,
   /** Максимальный размер тела запроса в байтах. */
   bodyMaxBytes: 16 * 1024,

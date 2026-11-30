@@ -1,0 +1,105 @@
+---
+/**
+ * Форма отзыва о курсе или семинаре. Отправляется на тот же обработчик, что и заявка (form_kind=review):
+ * сервер проверяет поля заново и присылает отзыв владельцу письмом. На сайт отзыв попадает только после проверки
+ * (файл в src/content/reviews/). Без JavaScript работает обычной отправкой формы.
+ */
+import { APPLICATION_ENDPOINT, FIELD, LIMITS, type ProductType } from '../../../shared/application-contract';
+import { getSiteSettings } from '../../lib/site';
+
+interface Props {
+  productType: ProductType;
+  productSlug: string;
+}
+const { productType, productSlug } = Astro.props;
+const { form, reviews } = await getSiteSettings();
+if (!reviews) throw new Error('site.yaml: нет блока reviews');
+const L = reviews.labels;
+const id = (name: string) => `review-${name}`;
+---
+
+<form
+  class="application-form review-form"
+  method="post"
+  action={APPLICATION_ENDPOINT}
+  novalidate
+  data-application-form
+  data-messages={JSON.stringify({ ...form.states, success: reviews.success, errors: form.errors })}
+>
+  <input type="hidden" name={FIELD.formKind} value="review" />
+  <input type="hidden" name={FIELD.productType} value={productType} />
+  <input type="hidden" name={FIELD.productSlug} value={productSlug} />
+  <input type="hidden" name={FIELD.submissionId} value="" data-submission-id />
+
+  <div class="hp" aria-hidden="true">
+    <label for={id('website')}>Website</label>
+    <input id={id('website')} type="text" name={FIELD.honeypot} tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="field">
+    <label for={id('message')}>{L.message}</label>
+    <textarea
+      id={id('message')}
+      name={FIELD.message}
+      rows="5"
+      required
+      minlength={LIMITS.reviewMin}
+      maxlength={LIMITS.messageMax}
+      aria-describedby={id('message-error')}></textarea>
+    <p class="field-error" id={id('message-error')} data-error-for={FIELD.message}></p>
+  </div>
+
+  <div class="field">
+    <label for={id('name')}>{L.name}</label>
+    <input
+      id={id('name')}
+      name={FIELD.name}
+      type="text"
+      autocomplete="name"
+      required
+      minlength={LIMITS.nameMin}
+      maxlength={LIMITS.displayNameMax}
+      aria-describedby={`${id('name-hint')} ${id('name-error')}`}
+    />
+    <p class="hint" id={id('name-hint')}>{L.nameHint}</p>
+    <p class="field-error" id={id('name-error')} data-error-for={FIELD.name}></p>
+  </div>
+
+  <div class="field">
+    <label for={id('email')}>{L.email}</label>
+    <input
+      id={id('email')}
+      name={FIELD.email}
+      type="email"
+      autocomplete="email"
+      required
+      maxlength={LIMITS.emailMax}
+      aria-describedby={id('email-error')}
+    />
+    <p class="field-error" id={id('email-error')} data-error-for={FIELD.email}></p>
+  </div>
+
+  <div class="field field-consent">
+    <input id={id('publish')} name={FIELD.publishConsent} type="checkbox" value="yes" required aria-describedby={id('publish-error')} />
+    <label for={id('publish')}>{L.publishConsent}</label>
+    <p class="field-error" id={id('publish-error')} data-error-for={FIELD.publishConsent}></p>
+  </div>
+
+  <div class="field field-consent">
+    <input id={id('consent')} name={FIELD.consent} type="checkbox" value="yes" required aria-describedby={id('consent-error')} />
+    <label for={id('consent')}>{form.labels.consent}</label>
+    <p class="field-error" id={id('consent-error')} data-error-for={FIELD.consent}></p>
+  </div>
+
+  <button type="submit" data-submit>{L.submit}</button>
+  <p class="form-status" role="status" aria-live="polite" data-status></p>
+</form>
+
+<style>
+  .hint { margin: 0; font-size: var(--text-caption); color: var(--color-sepia); }
+</style>
+
+<script>
+  import { initApplicationForms } from '../forms/application-form';
+  initApplicationForms();
+</script>

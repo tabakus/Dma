@@ -7,7 +7,7 @@
  */
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
-import { courseSchema, directionSchema, homeSchema, pageSchema, seminarSchema, siteSchema } from './lib/schemas';
+import { courseSchema, directionSchema, homeSchema, pageSchema, reviewSchema, seminarSchema, siteSchema } from './lib/schemas';
 
 const folderId = ({ entry }: { entry: string }) => entry.replace(/\/index\.md$/, '');
 
@@ -26,6 +26,13 @@ const pages = defineCollection({
   schema: pageSchema,
 });
 
+/** Отзывы: один файл = один отзыв (src/content/reviews/*.md); на сайт попадают только status: published.
+ *  Образец _example-review.md проверяется схемой и остаётся черновиком (status: draft). */
+const reviews = defineCollection({
+  loader: glob({ base: './src/content/reviews', pattern: '*.md' }),
+  schema: reviewSchema,
+});
+
 const site = defineCollection({
   loader: file('src/data/site.yaml'),
   schema: siteSchema,
@@ -41,4 +48,4 @@ const directions = defineCollection({
   schema: directionSchema,
 });
 
-export const collections = { courses, seminars, pages, site, home, directions };
+export const collections = { courses, seminars, pages, reviews, site, home, directions };

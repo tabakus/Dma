@@ -1,9 +1,20 @@
 /**
- * Серверная проверка полей заявки. Браузерной проверке не доверяем: всё проверяется здесь заново.
+ * Серверная проверка полей заявки и отзыва. Браузерной проверке не доверяем: всё проверяется здесь заново.
+ * Отзыв: name — подпись на сайте (до 60 символов), message обязателен (от 20 символов),
+ * нужно согласие на публикацию; телефон не принимается.
  */
-import { FIELD, LIMITS, PRODUCT_TYPES, type FieldErrorCode, type ProductType } from '../../shared/application-contract.ts';
+import {
+  FIELD,
+  FORM_KINDS,
+  LIMITS,
+  PRODUCT_TYPES,
+  type FieldErrorCode,
+  type FormKind,
+  type ProductType,
+} from '../../shared/application-contract.ts';
 
 export interface ApplicationData {
+  kind: FormKind;
   name: string;
   email: string;
   phone: string | null;
@@ -11,6 +22,14 @@ export interface ApplicationData {
   productType: ProductType;
   productSlug: string;
   submissionId: string | null;
+  /** Только для отзыва: согласие на публикацию. */
+  publishConsent: boolean;
+}
+
+/** Вид формы из запроса; неизвестное значение считается заявкой. */
+export function formKindOf(get: Getter): FormKind {
+  const raw = (get(FIELD.formKind) ?? '').trim();
+  return (FORM_KINDS as readonly string[]).includes(raw) ? (raw as FormKind) : 'application';
 }
 
 export type ValidationResult =
@@ -38,25 +57,34 @@ function text(get: Getter, name: string): string {
 
 export function validateApplication(get: Getter): ValidationResult {
   const fields: Partial<Record<string, FieldErrorCode>> = {};
+  const kind = formKindOf(get);
+  const isReview = kind === 'review';
 
   const name = text(get, FIELD.name).replace(/\s+/g, ' ');
+  const nameMax = isReview ? LIMITS.displayNameMax : LIMITS.nameMax;
   if (!name) fields[FIELD.name] = 'required';
   else if (CONTROL_SINGLE_LINE.test(name)) fields[FIELD.name] = 'invalid';
   else if (name.length < LIMITS.nameMin) fields[FIELD.name] = 'too_short';
-  else if (name.length > LIMITS.nameMax) fields[FIELD.name] = 'too_long';
+  else if (name.length > nameMax) fields[FIELD.name] = 'too_long';
 
   const email = text(get, FIELD.email);
   if (!email) fields[FIELD.email] = 'required';
   else if (email.length > LIMITS.emailMax) fields[FIELD.email] = 'too_long';
   else if (!EMAIL.test(email) || CONTROL_SINGLE_LINE.test(email)) fields[FIELD.email] = 'invalid';
 
-  const phone = text(get, FIELD.phone);
+  const phone = isReview ? '' : text(get, FIELD.phone);
   if (phone.length > LIMITS.phoneMax) fields[FIELD.phone] = 'too_long';
   else if (phone && !PHONE.test(phone)) fields[FIELD.phone] = 'invalid';
 
   const message = text(get, FIELD.message).replace(/\r\n?/g, '\n');
-  if (message.length > LIMITS.messageMax) fields[FIELD.message] = 'too_long';
+  if (isReview && !message) fields[FIELD.message] = 'required';
+  else if (isReview && message.length < LIMITS.reviewMin) fields[FIELD.message] = 'too_short';
+  else if (message.length > LIMITS.messageMax) fields[FIELD.message] = 'too_long';
   else if (CONTROL.test(message)) fields[FIELD.message] = 'invalid';
+
+  const publishRaw = text(get, FIELD.publishConsent);
+  const publishConsent = publishRaw === 'yes' || publishRaw === 'on';
+  if (isReview && !publishConsent) fields[FIELD.publishConsent] = 'required';
 
   const consent = text(get, FIELD.consent);
   if (consent !== 'yes' && consent !== 'on') fields[FIELD.consent] = 'required';
@@ -74,6 +102,7 @@ export function validateApplication(get: Getter): ValidationResult {
   return {
     ok: true,
     data: {
+      kind,
       name,
       email,
       phone: phone || null,
@@ -81,6 +110,7 @@ export function validateApplication(get: Getter): ValidationResult {
       productType: productType as ProductType,
       productSlug,
       submissionId: submissionIdRaw ? submissionIdRaw.toLowerCase() : null,
+      publishConsent: isReview && publishConsent,
     },
   };
 }

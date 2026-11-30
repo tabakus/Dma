@@ -113,3 +113,66 @@ test('конфигурация: без переменных — список н�
   assert.ok(ok.ok);
   assert.deepEqual(ok.config.allowedOrigins, ['https://deutschmitakzent.de', 'http://localhost:8788']);
 });
+
+// ---------- Отзыв (form_kind=review) ----------
+
+const REVIEW_FIELDS: Record<string, string> = {
+  form_kind: 'review',
+  name: 'Анна К.',
+  email: 'anna@example.org',
+  message: 'Наконец-то времена сложились в систему. Спасибо!',
+  publish_consent: 'yes',
+  consent: 'yes',
+  product_type: 'course',
+  product_slug: 'grammatik-b1',
+  submission_id: '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90',
+  website: '',
+};
+
+test('отзыв: корректный проходит, телефон игнорируется, согласие на публикацию записано', () => {
+  const r = validateApplication(getter({ ...REVIEW_FIELDS, phone: '+49 30 1' }));
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.equal(r.data.kind, 'review');
+  assert.equal(r.data.phone, null);
+  assert.equal(r.data.publishConsent, true);
+});
+
+test('отзыв: без текста, с коротким текстом и без согласия на публикацию — ошибки', () => {
+  const empty = validateApplication(getter({ ...REVIEW_FIELDS, message: '', publish_consent: '' }));
+  assert.ok(!empty.ok);
+  if (!empty.ok) assert.deepEqual(empty.fields, { message: 'required', publish_consent: 'required' });
+  const short = validateApplication(getter({ ...REVIEW_FIELDS, message: 'Супер!' }));
+  assert.ok(!short.ok);
+  if (!short.ok) assert.equal(short.fields.message, 'too_short');
+  const longName = validateApplication(getter({ ...REVIEW_FIELDS, name: 'А'.repeat(61) }));
+  assert.ok(!longName.ok);
+  if (!longName.ok) assert.equal(longName.fields.name, 'too_long');
+});
+
+test('заявка без form_kind остаётся заявкой и не требует согласия на публикацию', () => {
+  const r = validateApplication(getter(VALID_FIELDS));
+  assert.ok(r.ok);
+  if (r.ok) {
+    assert.equal(r.data.kind, 'application');
+    assert.equal(r.data.publishConsent, false);
+  }
+});
+
+test('письмо с отзывом: своя тема, подпись и пометка «не опубликован»', () => {
+  const r = validateApplication(getter(REVIEW_FIELDS));
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const msg = buildApplicationEmail({
+    data: r.data,
+    product: { type: 'course', slug: 'grammatik-b1', title: 'Grammatik B1' },
+    mailFrom: 'noreply@site.test',
+    mailTo: 'teacher@site.test',
+    receivedAt: new Date('2027-01-20T10:00:00Z'),
+    messageIdToken: 't',
+  });
+  assert.match(msg.raw, new RegExp(`Subject: ${encodeHeaderValue('Отзыв: Grammatik B1').replace(/[?=+]/g, '\\$&')}`));
+  const body = Buffer.from(msg.raw.split('\r\n\r\n')[1]!.replace(/\r\n/g, ''), 'base64').toString('utf8');
+  assert.match(body, /Подпись на сайте: Анна К\./);
+  assert.match(body, /Отзыв не опубликован/);
+});

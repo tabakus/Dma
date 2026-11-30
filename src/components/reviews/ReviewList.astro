@@ -1,0 +1,73 @@
+---
+/**
+ * Список опубликованных отзывов (матовые карточки). Без отзывов — спокойная пустая подсказка, ничего не выдумывается.
+ * Тексты интерфейса — site.yaml → reviews.
+ */
+import { render } from 'astro:content';
+import type { Review } from '../../lib/reviews';
+import { formatDate, isoDate } from '../../lib/format';
+import { getSiteSettings } from '../../lib/site';
+
+interface Props {
+  items: { review: Review; label?: string }[];
+  empty: string;
+}
+const { items, empty } = Astro.props;
+const { locale } = await getSiteSettings();
+const rendered = await Promise.all(items.map(async (i) => ({ ...i, Content: (await render(i.review)).Content })));
+---
+
+{
+  rendered.length === 0 ? (
+    <p class="empty">{empty}</p>
+  ) : (
+    <ul class="list">
+      {rendered.map(({ review, label, Content }) => (
+        <li>
+          <figure class="card">
+            <blockquote class="text">
+              <Content />
+            </blockquote>
+            <figcaption class="by">
+              <span class="author">{review.data.author}</span>
+              {label && <span class="product">{label}</span>}
+              <time datetime={isoDate(review.data.date)}>{formatDate(review.data.date, locale)}</time>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .empty { margin: 0; color: var(--color-sepia); max-width: 46ch; }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: clamp(0.75rem, 0.5rem + 0.8vw, 1.25rem);
+  }
+  .card {
+    margin: 0;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: var(--space-3);
+    padding: clamp(1.15rem, 0.9rem + 0.8vw, 1.6rem);
+    border-radius: calc(var(--radius) * 3);
+    border: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--color-walnut-raised) 88%, transparent);
+    color: var(--color-parchment);
+  }
+  .text { margin: 0; font-family: var(--font-display); font-size: var(--text-body); line-height: 1.55; }
+  .text :global(p) { margin: 0 0 0.6rem; }
+  .text :global(p:last-child) { margin-bottom: 0; }
+  .text::before { content: '«'; color: var(--color-gold); font-size: 1.6em; line-height: 0; vertical-align: -0.3em; margin-right: 0.1em; }
+  .by { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; padding-top: var(--space-3); border-top: 1px solid var(--glass-border); font-size: var(--text-small); }
+  .author { font-weight: var(--weight-semibold); }
+  .product { color: var(--color-gold-light); }
+  .by time { color: var(--color-sepia); }
+</style>

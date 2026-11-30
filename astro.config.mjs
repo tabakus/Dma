@@ -25,7 +25,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Служебные страницы не попадают в sitemap.
-      filter: (page) => !page.includes('/anfrage/'),
+      filter: (page) => !page.includes('/anfrage/') && !page.includes('/otzyv/'),
     }),
   ],
 });
