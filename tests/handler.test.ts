@@ -201,3 +201,25 @@ test('П-1: SMTP завис после STARTTLS — обработчик воз�
   const html = await handleApplication(formRequest(VALID_FIELDS, { accept: 'text/html' }), deps);
   assert.equal(html.headers.get('Location'), '/anfrage/fehler/?grund=delivery_failed');
 });
+
+test('отзыв без JavaScript: переход на страницу подтверждения отзыва', async () => {
+  const { deps, sent } = setup();
+  const fields = {
+    ...VALID_FIELDS,
+    form_kind: 'review',
+    name: 'Анна К.',
+    message: 'Очень понятно объяснили всю систему времён.',
+    publish_consent: 'yes',
+  };
+  const res = await handleApplication(formRequest(fields, { accept: 'text/html' }), deps);
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get('Location'), '/otzyv/danke/');
+  assert.equal(sent.length, 1);
+});
+
+test('отзыв с ошибкой без JavaScript: переход на страницу ошибки отзыва', async () => {
+  const { deps } = setup();
+  const res = await handleApplication(formRequest({ ...VALID_FIELDS, form_kind: 'review', message: '' }, { accept: 'text/html' }), deps);
+  assert.equal(res.status, 303);
+  assert.match(res.headers.get('Location') ?? '', /^\/otzyv\/fehler\/\?grund=invalid_fields$/);
+});

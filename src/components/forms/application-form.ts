@@ -54,7 +54,7 @@ function setup(form: HTMLFormElement): void {
   /** Проверка в браузере для быстрой подсказки. Окончательная проверка — на сервере. */
   const validateLocally = (): boolean => {
     let firstInvalid: HTMLElement | null = null;
-    for (const name of [FIELD.name, FIELD.email, FIELD.phone, FIELD.message, FIELD.consent]) {
+    for (const name of [FIELD.message, FIELD.name, FIELD.email, FIELD.phone, FIELD.publishConsent, FIELD.consent]) {
       const el = form.elements.namedItem(name);
       if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) continue;
       if (el.validity.valid) continue;
@@ -101,5 +101,9 @@ function setup(form: HTMLFormElement): void {
 }
 
 export function initApplicationForms(): void {
-  document.querySelectorAll<HTMLFormElement>('form[data-application-form]').forEach(setup);
+  // Форма может стоять на странице дважды (заявка и отзыв); каждую настраиваем один раз.
+  document.querySelectorAll<HTMLFormElement>('form[data-application-form]:not([data-ready])').forEach((form) => {
+    form.dataset.ready = '';
+    setup(form);
+  });
 }

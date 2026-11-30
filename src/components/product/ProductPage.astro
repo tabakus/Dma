@@ -10,6 +10,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ApplicationForm from '../forms/ApplicationForm.astro';
 import PhotoBackdrop from '../brand/PhotoBackdrop.astro';
 import ProductFacts from './ProductFacts.astro';
+import ReviewList from '../reviews/ReviewList.astro';
+import ReviewForm from '../reviews/ReviewForm.astro';
+import { getReviewsFor } from '../../lib/reviews';
 import desk from '../../assets/library/desk-lamp.jpg';
 import { productType, productUrl, type Product } from '../../lib/products';
 import { getDirection } from '../../lib/directions';
@@ -28,6 +31,8 @@ const type = productType(product);
 const direction = await getDirection(d.direction);
 const url = new URL(productUrl(product), Astro.site).href;
 const kindLabel = type === 'course' ? 'Курс' : 'Семинар';
+const { reviews: R } = await getSiteSettings();
+const reviews = (await getReviewsFor(product)).map((review) => ({ review }));
 ---
 
 <BaseLayout
@@ -82,6 +87,27 @@ const kindLabel = type === 'course' ? 'Курс' : 'Семинар';
       </div>
     </div>
   </section>
+
+  {
+    R && (
+      <section class="reviews" id="otzyvy" aria-labelledby="reviews-title">
+        <div class="container">
+          <div class="reviews-head">
+            <h2 id="reviews-title">{R.title}</h2>
+            <p class="note">{R.note}</p>
+          </div>
+          <ReviewList items={reviews} empty={R.empty} />
+          <details class="leave" id="ostavit-otzyv">
+            <summary class="btn btn-on-dark">{R.leave}</summary>
+            <div class="form-panel">
+              <h3 class="form-title">{R.formTitle}: {d.titleDe ?? d.title}</h3>
+              <ReviewForm productType={type} productSlug={product.id} />
+            </div>
+          </details>
+        </div>
+      </section>
+    )
+  }
 
   <section class="signup-section" id="zayavka">
     <div class="container">
@@ -174,6 +200,19 @@ const kindLabel = type === 'course' ? 'Курс' : 'Семинар';
     color: var(--color-oxblood);
   }
   .prose :global(strong) { font-weight: var(--weight-semibold); }
+
+  /* ---------- Отзывы ---------- */
+  .reviews { padding-block: clamp(3rem, 2rem + 4vw, 5rem) 0; scroll-margin-top: 6.5rem; }
+  .reviews .container { display: grid; gap: var(--space-4); }
+  .reviews-head { display: grid; gap: 0.4rem; }
+  .reviews-head h2 { margin: 0; font-size: var(--text-h2); }
+  .note { margin: 0; font-size: var(--text-small); color: var(--color-sepia); }
+  .leave { display: grid; gap: var(--space-4); }
+  .leave > summary { justify-self: start; list-style: none; }
+  .leave > summary::-webkit-details-marker { display: none; }
+  .leave[open] > summary { opacity: 0.75; }
+  .form-title { margin: 0 0 var(--space-4); font-size: var(--text-h3); }
+  .leave .form-panel { margin-top: var(--space-3); }
 
   /* ---------- Заявка ---------- */
   .signup-section { padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) var(--section-space); scroll-margin-top: 6.5rem; }

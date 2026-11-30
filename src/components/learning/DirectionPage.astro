@@ -11,6 +11,9 @@ import TrialVideoLink from './TrialVideoLink.astro';
 import VideoPlaceholder from './VideoPlaceholder.astro';
 import { getDirection, withProducts } from '../../lib/directions';
 import PhotoBackdrop from '../brand/PhotoBackdrop.astro';
+import ReviewList from '../reviews/ReviewList.astro';
+import { getReviewsForProducts } from '../../lib/reviews';
+import { getSiteSettings } from '../../lib/site';
 import shelves from '../../assets/library/shelves-bokeh.jpg';
 
 interface Props {
@@ -19,6 +22,11 @@ interface Props {
 const direction = await getDirection(Astro.props.id);
 const { courses, seminars } = await withProducts(direction);
 const d = direction.data;
+const { reviews: R } = await getSiteSettings();
+const reviewItems = (await getReviewsForProducts([...courses, ...seminars])).map(({ review, product }) => ({
+  review,
+  label: product.data.titleDe ?? product.data.title,
+}));
 ---
 
 <BaseLayout title={d.title} description={d.lead ?? d.subtitle} fullBleed>
@@ -34,7 +42,17 @@ const d = direction.data;
           {d.subtitle && <p class="subtitle">{d.subtitle}</p>}
           {d.status === 'active' && d.lead && <p class="lead">{d.lead}</p>}
         </div>
-        <TrialVideoLink direction={direction} tone="dark" />
+        <div class="head-actions">
+          <TrialVideoLink direction={direction} tone="dark" />
+          {
+            R && (
+              <a class="reviews-link" href="#otzyvy">
+                <span class="quote" aria-hidden="true">«»</span>
+                {R.button}
+              </a>
+            )
+          }
+        </div>
       </header>
 
       {
@@ -48,6 +66,20 @@ const d = direction.data;
       }
     </div>
   </section>
+
+  {
+    R && (
+      <section class="reviews" id="otzyvy" aria-labelledby="reviews-title">
+        <div class="container">
+          <div class="reviews-head">
+            <h2 id="reviews-title">{R.title}</h2>
+            <p class="note">{R.note}</p>
+          </div>
+          <ReviewList items={reviewItems} empty={R.emptyDirection} />
+        </div>
+      </section>
+    )
+  }
 
   <VideoPlaceholder direction={direction} />
 </BaseLayout>
@@ -81,6 +113,39 @@ const d = direction.data;
     gap: var(--space-4);
   }
   .titles { display: grid; gap: 0.5rem; max-width: 46rem; }
+  .head-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .reviews-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: var(--tap-min);
+    padding: 0.35rem 1.1rem 0.35rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-parchment);
+    color: var(--color-parchment);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .reviews-link:hover { color: var(--color-gold); border-color: var(--color-gold); }
+  .quote {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--color-gold);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+  }
+  .reviews { padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) 0; scroll-margin-top: 6.5rem; }
+  .reviews .container { display: grid; gap: var(--space-4); }
+  .reviews-head { display: grid; gap: 0.4rem; }
+  .reviews-head h2 { margin: 0; }
+  .note { margin: 0; font-size: var(--text-small); color: var(--color-sepia); }
   .titles h1 {
     margin: 0;
     font-size: var(--text-h1);

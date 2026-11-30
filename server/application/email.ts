@@ -79,8 +79,26 @@ export function buildApplicationEmail(input: BuildEmailInput): EmailMessage {
   const { data, product, mailFrom, mailTo, receivedAt, messageIdToken } = input;
   const fromAddress = extractAddress(mailFrom);
   const domain = fromAddress.split('@')[1] ?? 'localhost';
+  const isReview = data.kind === 'review';
 
-  const lines = [
+  const reviewLines = [
+    `Новый отзыв: ${TYPE_LABEL[product.type]} «${product.title}»`,
+    '',
+    `Подпись на сайте: ${data.name}`,
+    `Email (не публикуется): ${data.email}`,
+    `${TYPE_LABEL[product.type]}: ${product.title} (${product.slug})`,
+    '',
+    'Отзыв:',
+    data.message ?? '',
+    '',
+    `Получено: ${receivedAt.toISOString()}`,
+    'Согласие на публикацию с указанной подписью: да',
+    'Согласие на обработку персональных данных: да',
+    '',
+    'Отзыв не опубликован. Чтобы опубликовать, перешлите это письмо для размещения на сайте.',
+  ];
+
+  const lines = isReview ? reviewLines : [
     `Новая заявка: ${TYPE_LABEL[product.type]} «${product.title}»`,
     '',
     `Имя: ${data.name}`,
@@ -95,12 +113,13 @@ export function buildApplicationEmail(input: BuildEmailInput): EmailMessage {
     'Согласие на обработку персональных данных: да',
   ];
   const body = lines.join('\r\n');
+  const subject = isReview ? `Отзыв: ${product.title}` : `Заявка: ${product.title}`;
 
   const headers = [
     `From: ${formatMailbox(mailFrom)}`,
     `To: ${formatMailbox(mailTo)}`,
     `Reply-To: <${data.email}>`,
-    `Subject: ${encodeHeaderValue(`Заявка: ${product.title}`)}`,
+    `Subject: ${encodeHeaderValue(subject)}`,
     `Date: ${receivedAt.toUTCString()}`,
     `Message-ID: <${messageIdToken}@${domain}>`,
     'MIME-Version: 1.0',

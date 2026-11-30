@@ -86,6 +86,14 @@ server/application/handler.ts
  13  ответ: JSON для скрипта / 303 на /anfrage/danke|fehler/ без JS
 ```
 
+### Отзывы
+
+Форма отзыва (`src/components/reviews/ReviewForm.astro`) отправляется на тот же `POST /api/application`
+с полем `form_kind=review`. Отличия от заявки: `name` — подпись на сайте (до 60 символов), текст обязателен
+(от 20 символов), нужно согласие на публикацию (`publish_consent`), телефон не принимается. Письмо владельцу
+с темой «Отзыв: …»; без JavaScript — переход на `/otzyv/danke/` или `/otzyv/fehler/`. Отзыв не публикуется
+автоматически: после проверки он добавляется файлом в `src/content/reviews/` (коллекция `reviews`, схема `reviewSchema`).
+
 ### Защита
 
 | Требование | Реализация | Действует сейчас? |

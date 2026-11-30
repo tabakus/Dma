@@ -1,0 +1,18 @@
+---
+/**
+ * Ошибка отправки отзыва без JavaScript (сервер переходит сюда, если письмо не отправлено).
+ * Код причины приходит в ?grund=… (для диагностики); посетителю показывается общий текст.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSiteSettings } from '../../lib/site';
+const { reviews, form, nav } = await getSiteSettings();
+const title = reviews?.formTitle ?? 'Отзыв';
+---
+
+<BaseLayout title={title} noindex>
+  <h1>{title}</h1>
+  <p>{form.states.error}</p>
+  <ul>
+    {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+  </ul>
+</BaseLayout>

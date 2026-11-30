@@ -146,6 +146,21 @@ export function seminarSchema(image: ImageFn) {
     });
 }
 
+/**
+ * Отзыв: src/content/reviews/<имя>.md, текст отзыва — в теле файла.
+ * Публикуется только после проверки владельцем (status: published). Отзывы не придумываются.
+ */
+export const reviewSchema = z.strictObject({
+  /** Подпись на сайте, как её указал автор отзыва (например, «Анна К.»). */
+  author: nonEmpty(60),
+  productType: z.enum(['course', 'seminar']),
+  /** Папка курса или семинара: zeitformen, verb-lassen … */
+  productSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  /** Дата получения отзыва. */
+  date,
+  status: z.enum(['draft', 'published']),
+});
+
 /** Информационные страницы: «Обо мне», Impressum, Datenschutzerklärung и т. п. */
 export const pageSchema = z.strictObject({
   title: nonEmpty(120),
@@ -180,6 +195,28 @@ export const siteSchema = z.strictObject({
   /** Заметная кнопка в шапке (например, «Оставить заявку»). */
   headerCta: link.optional(),
   footerNav: z.array(link),
+  /** Тексты блока отзывов и формы отзыва. */
+  reviews: z
+    .strictObject({
+      title: nonEmpty(60),
+      button: nonEmpty(40),
+      empty: nonEmpty(200),
+      emptyDirection: nonEmpty(200),
+      /** Как проверяются отзывы (требование § 5b UWG). */
+      note: nonEmpty(300),
+      formTitle: nonEmpty(80),
+      leave: nonEmpty(40),
+      labels: z.strictObject({
+        name: nonEmpty(60),
+        nameHint: nonEmpty(100),
+        email: nonEmpty(60),
+        message: nonEmpty(60),
+        publishConsent: nonEmpty(300),
+        submit: nonEmpty(40),
+      }),
+      success: nonEmpty(300),
+    })
+    .optional(),
   /** Строка внизу подвала рядом с флажком Германии (например, «Онлайн-школа из Германии»); необязательная. */
   footerNote: nonEmpty(80).optional(),
   form: z.strictObject({
