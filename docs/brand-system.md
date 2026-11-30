@@ -90,17 +90,22 @@
 
 ## Логотип
 
+- Концепция C «Structure & Accent». Надпись с 30.11.2026 (решение владельца): **«Deutsch mit Akzent / auf Grammatik»**
+  (Inter Display: Deutsch, Akzent, Grammatik — Bold; mit, auf — Regular; высота заглавных = клетка знака).
+  Прежняя надпись «Deutsch / mit Akzent» сохранена в `logo-horizontal-*-v1.svg` (не используются).
 - Исходники: `src/assets/brand/` (`logo-horizontal-light.svg`, `logo-horizontal-dark.svg`, `logo-mark-light.svg`).
-- Подключение: только `src/components/brand/Logo.astro`, `variant="light"` (по умолчанию) или `"dark"`.
-- Цвета и форму логотипа не менять. Сайт тёмный, поэтому в шапке и подвале — вариант `dark`;
-  на пергаменте — `light`.
+  Собраны генератором исходников логотипа (`_build/gen.py`, шрифты Inter Display, текст в кривых).
+- Подключение: только `src/components/brand/Logo.astro`, `variant="light"` или `"dark"` (на тёмном сайте — `dark`).
+  На телефоне логотип ниже (2rem, до 360 px — 1.75rem), чтобы рядом поместилась кнопка «Меню».
+- Слоган под логотипом в шапке: «Грамматика по полочкам» (`site.yaml` → `tagline`).
+- Цвета и форму знака не менять; надпись — только по решению владельца.
 
 ## Иконки сайта и превью ссылок
 
 - Иконки — утверждённый знак концепции C на тёмной плашке (`dma-C-favicon-dark` из исходников логотипа):
   `public/favicon.ico` (16/32/48), `public/favicon.svg`, `public/apple-touch-icon.png` (180), `public/icon-192.png`,
   `public/icon-512.png`, `public/site.webmanifest`.
-- Превью ссылок (Telegram, WhatsApp, соцсети): `public/og/preview-v2.jpg`, 1200×630: книжные полки в размытии, по центру
+- Превью ссылок (Telegram, WhatsApp, соцсети): `public/og/preview-v3.jpg`, 1200×630: книжные полки в размытии, по центру
   логотип (dark), слоган и адрес сайта. Всё важное — в центральном квадрате 630×630, потому что WhatsApp и некоторые
   мессенджеры обрезают превью до квадрата. При замене картинки менять имя файла (сброс кэша мессенджеров). Используется на всех страницах, кроме продуктов с собственной
   обложкой (`cover`). Собрано из HTML-шаблона и снято Chromium; при смене слогана картинку нужно пересобрать. Telegram кэширует превью: обновить можно через бота @WebpageBot.

@@ -192,7 +192,7 @@ export const siteSchema = z.strictObject({
   /** Контактный email; null, пока не утверждён. */
   contactEmail: z.email().nullable(),
   nav: z.array(link),
-  /** Заметная кнопка в шапке (например, «Оставить заявку»). */
+  /** Заметная кнопка в шапке (например, «Записаться»). */
   headerCta: link.optional(),
   footerNav: z.array(link),
   /** Тексты блока отзывов и формы отзыва. */

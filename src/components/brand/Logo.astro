@@ -1,6 +1,7 @@
 ---
 /**
- * Утверждённый логотип Deutsch mit Akzent — концепция C «Structure & Accent».
+ * Логотип Deutsch mit Akzent — концепция C «Structure & Accent», надпись «Deutsch mit Akzent / auf Grammatik»
+ * (решение владельца 30.11.2026; прежняя надпись «Deutsch / mit Akzent» — файлы *-v1.svg).
  * Исходные SVG (текст в кривых) — src/assets/brand/. Логотип не перерисовывается и не меняется:
  * для другого фона выбирается вариант (variant), а не правятся цвета.
  */
@@ -30,5 +31,12 @@ const Svg = variant === 'dark' ? LogoDark : LogoLight;
     width: auto;
     height: 2.5rem; /* 40 px */
     max-width: 100%;
+  }
+  /* на узком экране надпись длиннее прежней — логотип чуть ниже, чтобы рядом поместилась кнопка «Меню» */
+  @media (max-width: 30rem) {
+    .logo :global(svg) { height: 2rem; }
+  }
+  @media (max-width: 22.5rem) {
+    .logo :global(svg) { height: 1.75rem; }
   }
 </style>

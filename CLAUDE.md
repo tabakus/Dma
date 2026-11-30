@@ -129,8 +129,8 @@
   ссылки на светлом фоне запрещены (недостаточный контраст).
 - Цвета флага Германии (`--color-flag-*`, `--flag-stripes-v/h`, класс `.flag-de`) — только для декоративных акцентов
   (метки разделов, блоки «Обучения», флажок в подвале), не для текста; в логотип не встраиваются.
-- Логотип подключается только через `src/components/brand/Logo.astro` (`variant="light" | "dark"`);
-  исходники SVG — `src/assets/brand/`, не изменять.
+- Логотип (надпись «Deutsch mit Akzent / auf Grammatik», с 30.11.2026) подключается только через
+  `src/components/brand/Logo.astro` (`variant="light" | "dark"`); исходники SVG — `src/assets/brand/`, не изменять без решения владельца.
 - Шрифты — Literata (заголовки) и Inter (текст), вариативные, только локально в `public/fonts/` (DSGVO).
 - Фоновые фото — `src/assets/library/`, только через `src/components/brand/PhotoBackdrop.astro`.
 - JavaScript — только для интерактивности (сейчас: форма заявки и мобильное меню). Без клиентских фреймворков.
