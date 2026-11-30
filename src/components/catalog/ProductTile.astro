@@ -122,6 +122,8 @@ const titleId = `tile-${product.collection}-${product.id}`;
     line-height: 1.2;
     letter-spacing: 0;
     color: var(--color-parchment);
+    overflow-wrap: break-word;
+    hyphens: auto; /* длинные немецкие слова (Pronominaladverbien) переносятся по слогам */
   }
   .sub { font-size: var(--text-small); color: var(--color-gold-light); }
 
