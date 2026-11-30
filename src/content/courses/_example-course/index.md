@@ -8,7 +8,7 @@ status: draft            # draft | announced | published | archived
 direction: grammatik     # подраздел: grammatik | beruf (src/data/directions.yaml)
 # titleDe: "ОБРАЗЕЦ: название по-немецки"
 order: 100               # порядок в каталоге: меньше — выше
-level: [A2, B1]          # обязательно для курса: A1 A2 B1 B2 C1 C2
+level: [A2, B1]          # обязательно для курса: A1 A2 B1 B2 C1 C2, с плюсом: A1+ A2+ B1+ B2+ C1+
 format: "ОБРАЗЕЦ: формат занятий"
 duration: "ОБРАЗЕЦ: продолжительность"
 # groupSize: 7           # необязательно: максимум человек в группе («до 7 человек»)

@@ -5,12 +5,12 @@ titleDe: "Verb „lassen“"
 status: published
 direction: grammatik
 order: 40
-level: [B1, B2]
+level: [B1+]   # по решению автора 30.11.2026 (было B1–B2)
 format: "Онлайн, Zoom"
 groupSize: 7
 duration: "2 часа, пауза 5 минут"
 start: 2027-01-12
-schedule: "вторник, 10:00 / 18:00"
+schedule: "вторник, 15:00–17:00"   # по решению автора 30.11.2026
 price: 25
 summary: "Verb lassen: научимся использовать правильно"
 ---
