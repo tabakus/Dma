@@ -21,8 +21,8 @@ export const PRODUCT_STATUSES = ['draft', 'announced', 'published', 'archived'] 
 /** Подразделы раздела «Обучение» (id записей в src/data/directions.yaml). */
 export const DIRECTIONS = ['grammatik', 'beruf'] as const;
 
-/** Уровни по шкале CEFR. */
-export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+/** Уровни по шкале CEFR; «+» — уровень с запасом (например, B1+: уверенный B1, переход к B2). */
+export const LEVELS = ['A1', 'A1+', 'A2', 'A2+', 'B1', 'B1+', 'B2', 'B2+', 'C1', 'C1+', 'C2'] as const;
 
 /** Функция image() из контекста Astro; в тестах подменяется заглушкой. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

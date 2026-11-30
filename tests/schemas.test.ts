@@ -66,6 +66,11 @@ test('семинар: end без start и end раньше start отклоня�
   assert.ok(seminar.safeParse({ ...base, start: '2027-01-02', end: '2027-01-03' }).success);
 });
 
+test('уровень с плюсом (B1+) допустим, произвольная строка — нет', () => {
+  assert.ok(course.safeParse({ ...validCourse, level: ['B1+'] }).success);
+  assert.ok(!course.safeParse({ ...validCourse, level: ['B1++'] }).success);
+});
+
 test('курс: end только вместе со start и не раньше него', () => {
   assert.ok(!course.safeParse({ ...validCourse, start: undefined, end: '2027-01-28' }).success);
   assert.ok(!course.safeParse({ ...validCourse, start: '2027-01-28', end: '2027-01-05' }).success);
