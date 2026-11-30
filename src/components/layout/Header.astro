@@ -78,6 +78,7 @@ const isCurrent = (href: string) => {
   }
   .brand { display: grid; gap: 0.3rem; padding-block: 0.6rem; min-width: 0; flex: 0 1 auto; }
   .menu-toggle { flex: none; }
+  @media (max-width: 22.5rem) { .bar { gap: var(--space-3); } }
   /* слоган: в одну строку; на телефоне по предложению на строку, чтобы не сдвигать кнопку «Меню» */
   .tagline {
     margin: 0;
