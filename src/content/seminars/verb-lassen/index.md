@@ -1,7 +1,7 @@
 ---
 # Данные и текст от автора (файлы Seminar *.docx, 30.11.2026). Тексты не переписывать без разрешения автора.
 title: "Глагол «lassen»"
-titleDe: "Verb „lassen“"
+titleDe: "Verb lassen – Bedeutungen und Anwendung"   # полное название по решению автора 01.12.2026
 status: published
 direction: grammatik
 order: 40
