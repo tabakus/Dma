@@ -3,7 +3,7 @@
 settings:
   name: "Deutsch mit Akzent"
   # Слоган под логотипом: каждая строка — отдельной строкой в шапке (решение владельца 01.12.2026).
-  tagline: "Auf Grammatik\nГрамматика по полочкам"
+  tagline: "auf Grammatik\nГрамматика по полочкам"
   # Язык первой версии сайта — русский (утверждено, см. docs/open-questions.md). Тексты интерфейса ниже — технические заглушки.
   locale: ru
   defaultDescription: "Deutsch mit Akzent: авторская онлайн-школа немецкого языка."
