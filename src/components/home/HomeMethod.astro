@@ -84,6 +84,15 @@ const { method: m } = Astro.props;
     background: var(--color-line);
   }
   .steps li:last-child::before { right: 0; background: linear-gradient(90deg, var(--color-line), var(--color-accent)); }
+  /* путь «прорисовывается» при прокрутке: линия тянется, шаги проступают по очереди (там, где браузер это умеет) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .steps li::before { transform-origin: left; animation: path linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+      .steps li > * { animation: step linear both; animation-timeline: view(); animation-range: entry 15% cover 35%; }
+      @keyframes path { from { transform: scaleX(0); } }
+      @keyframes step { from { opacity: 0; translate: 0 14px; } }
+    }
+  }
   .steps li::after {
     content: '';
     position: absolute;

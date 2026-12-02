@@ -1,14 +1,14 @@
 ---
 /**
  * Первый экран главной. Тексты — home.yaml → hero.
- * Фон — девушка с ноутбуком и книгами в старинной библиотеке (сгенерировано владельцем, 22.11.2026):
- * на компьютере она справа, слева глубокая тень под текст; на телефоне — вертикальный кадр, девушка внизу.
- * Вокруг головы оставлено место под будущую инфографику (фразы). Файлы: hero-reader-hd.png (десктоп, 1678 px, без потерь),
- * hero-reader-tall.jpg (телефон; логотип ноутбука удалён ретушью). Прежний кадр hero-reader.jpg сохранён по просьбе владельца.
+ * Слева — заголовок и действия; справа — фото в арке библиотечного окна с золотой рамкой.
+ * Вокруг арки «собираются» грамматические темы (hero.chips): при загрузке карточки влетают из беспорядка
+ * и встают на места — «система, а не набор правил». Потом мягко покачиваются. С prefers-reduced-motion —
+ * сразу на местах, без движения.
+ * Фото: src/assets/library/hero-reader-tall.jpg (сгенерировано владельцем; логотип ноутбука удалён ретушью).
  */
-import heroWide from '../../assets/library/hero-reader-hd.png';
+import { Image } from 'astro:assets';
 import heroTall from '../../assets/library/hero-reader-tall.jpg';
-import PhotoBackdrop from '../brand/PhotoBackdrop.astro';
 import { splitAccent } from '../../lib/text';
 import type { HomeContent } from '../../lib/site';
 
@@ -16,11 +16,11 @@ interface Props {
   hero: HomeContent['hero'];
 }
 const { hero } = Astro.props;
+const chips = hero.chips.slice(0, 8);
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <PhotoBackdrop src={heroWide} mobile={heroTall} eager quality={88} alt={hero.imageAlt} class="hero-bg" />
-  <div class="scrim" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
   <div class="container grid">
     <div class="copy">
       {hero.eyebrow && <p class="eyebrow">{hero.eyebrow}</p>}
@@ -45,7 +45,31 @@ const { hero } = Astro.props;
         }
       </div>
     </div>
+
+    <figure class="stage">
+      <div class="arch">
+        <Image
+          src={heroTall}
+          alt={hero.imageAlt ?? ''}
+          widths={[420, 640, 860]}
+          sizes="(max-width: 60rem) 80vw, 32rem"
+          loading="eager"
+          fetchpriority="high"
+          class="photo"
+        />
+      </div>
+      {
+        chips.length > 0 && (
+          <ul class="chips" aria-label="Темы курсов и семинаров">
+            {chips.map((c) => (
+              <li lang="de">{c}</li>
+            ))}
+          </ul>
+        )
+      }
+    </figure>
   </div>
+  <a class="scroll" href="#blizhajshie" aria-label="К ближайшим занятиям"><span aria-hidden="true"></span></a>
 </section>
 
 <style>
@@ -53,98 +77,186 @@ const { hero } = Astro.props;
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    min-height: min(100svh - 6rem, 60rem);
     display: grid;
     align-items: center;
-    min-height: min(92svh, 58rem);
-    padding-block: clamp(3rem, 1.5rem + 6vw, 7rem) clamp(4rem, 2rem + 6vw, 8rem);
-    color: var(--color-parchment);
-  }
-  .hero :global(.hero-bg) { z-index: -2; }
-  .hero :global(.hero-bg img) { object-position: 62% 40%; }
-  /* Затемнение: глубокая тень слева под текстом, девушка и окно справа остаются в свету; снизу — переход к следующей секции */
-  .scrim {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
+    padding-block: clamp(2.5rem, 1rem + 5vw, 5rem) clamp(4rem, 2rem + 5vw, 6.5rem);
+    /* тонкие вертикали книжных полок и тёплый свет лампы */
     background:
-      linear-gradient(180deg, transparent 70%, var(--color-walnut) 100%),
-      linear-gradient(90deg,
-        color-mix(in srgb, var(--color-walnut) 92%, transparent) 0%,
-        color-mix(in srgb, var(--color-walnut) 78%, transparent) 34%,
-        color-mix(in srgb, var(--color-walnut) 20%, transparent) 52%,
-        transparent 64%);
+      repeating-linear-gradient(90deg, transparent 0 calc(9rem - 1px), color-mix(in srgb, var(--color-gold) 7%, transparent) calc(9rem - 1px) 9rem),
+      var(--color-walnut);
   }
-  .grid { display: grid; position: relative; z-index: 1; }
-  .copy { display: grid; gap: var(--space-4); min-width: 0; max-width: min(38rem, 46vw); }
+  .glow {
+    position: absolute;
+    z-index: -1;
+    inset: -20% -10% auto auto;
+    width: min(70rem, 110vw);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold) 26%, transparent), color-mix(in srgb, var(--color-oxblood) 22%, transparent) 55%, transparent 75%);
+    filter: blur(10px);
+    pointer-events: none;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+
+  /* ---------- Текст ---------- */
+  .copy { display: grid; gap: var(--space-4); min-width: 0; }
   .copy .eyebrow { margin: 0; }
   h1 {
     margin: 0;
-    max-width: 14ch;
-    font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.6rem);
-    font-weight: 560;
-    line-height: 1.04;
-    text-shadow: 0 2px 24px color-mix(in srgb, var(--color-walnut-deep) 70%, transparent);
+    font-size: clamp(2.75rem, 1.4rem + 4.6vw, 5.6rem);
+    font-weight: 540;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    max-width: 12ch;
+    font-variation-settings: 'opsz' 72;
   }
-  .accent { color: var(--color-accent); }
-  .lead {
-    margin: 0;
-    max-width: 36ch;
-    font-size: var(--text-lead);
-    line-height: var(--leading-lead);
-    color: var(--color-sepia);
+  .accent {
+    color: var(--color-accent);
+    font-style: normal;
+    position: relative;
+    white-space: nowrap;
   }
+  /* подчёркивание-«полка» под акцентным словом, рисуется при загрузке */
+  .accent::after {
+    content: '';
+    position: absolute;
+    left: 0.04em;
+    right: 0.04em;
+    bottom: 0.02em;
+    height: 0.07em;
+    border-radius: 99px;
+    background: var(--color-gold);
+    transform-origin: left;
+    animation: draw 0.9s 1.2s cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+  .lead { margin: 0; max-width: 38ch; font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--color-sepia); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-2); }
   .more { display: flex; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
   .more a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: var(--tap-min);
-    color: var(--color-gold);
-    font-weight: var(--weight-semibold);
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--tap-min);
+    color: var(--color-gold); font-weight: var(--weight-semibold); text-decoration: none;
+    border-bottom: 1px solid transparent; white-space: nowrap;
   }
   .more a:hover { border-bottom-color: currentColor; }
-  .more a span { transition: transform 0.15s; }
-  .more a:hover span { transform: translateX(3px); }
+  .copy > * { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .copy > :nth-child(2) { animation-delay: 0.08s; }
+  .copy > :nth-child(3) { animation-delay: 0.16s; }
+  .copy > :nth-child(4) { animation-delay: 0.24s; }
 
-  /* Первое появление: текст проступает из тени */
-  .copy { animation: emerge 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  @keyframes emerge { from { opacity: 0; transform: translateY(12px); } }
+  /* ---------- Арка с фото ---------- */
+  .stage { position: relative; margin: 0; justify-self: center; width: min(100%, 30rem); }
+  .arch {
+    position: relative;
+    aspect-ratio: 4 / 5.2;
+    border-radius: 999px 999px 1.25rem 1.25rem;
+    overflow: hidden;
+    padding: 0.7rem;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--color-gold) 55%, transparent), color-mix(in srgb, var(--color-gold) 10%, transparent) 40%, color-mix(in srgb, var(--color-gold) 45%, transparent));
+    box-shadow: 0 60px 90px -50px #000, 0 0 0 1px color-mix(in srgb, var(--color-gold) 40%, transparent);
+    animation: unveil 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+    border-radius: 999px 999px 0.8rem 0.8rem;
+    filter: saturate(1.05) contrast(1.04);
+  }
+  /* внутренняя тонкая рамка арки */
+  .arch::after {
+    content: '';
+    position: absolute;
+    inset: 1.3rem;
+    border-radius: 999px 999px 0.4rem 0.4rem;
+    border: 1px solid color-mix(in srgb, var(--color-parchment) 35%, transparent);
+    pointer-events: none;
+  }
+
+  /* ---------- Грамматические темы: из беспорядка — на свои места ---------- */
+  .chips { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }
+  .chips li {
+    position: absolute;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(0.85rem, 0.75rem + 0.35vw, 1.05rem);
+    white-space: nowrap;
+    color: var(--color-parchment);
+    background: color-mix(in srgb, var(--color-walnut-deep) 72%, transparent);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 14px 30px -18px #000;
+    --dx: 0; --dy: 0; --r0: 0deg; --r: 0deg; --d: 0s;
+    rotate: var(--r);
+    animation:
+      assemble 1.1s var(--d) cubic-bezier(0.2, 0.8, 0.2, 1.05) both,
+      bob 6s calc(var(--d) + 1.2s) ease-in-out infinite alternate;
+  }
+  .chips li:nth-child(1) { top: 6%;  left: -14%; --dx: -60px; --dy: -120px; --r0: -40deg; --r: -6deg; --d: 0.35s; }
+  .chips li:nth-child(2) { top: 15%; right: -10%; --dx: 140px; --dy: -80px; --r0: 30deg; --r: 5deg; --d: 0.45s; background: color-mix(in srgb, var(--color-oxblood) 75%, transparent); }
+  .chips li:nth-child(3) { top: 38%; left: -22%; --dx: -160px; --dy: 30px; --r0: 25deg; --r: -3deg; --d: 0.55s; background: color-mix(in srgb, var(--color-emerald) 75%, transparent); }
+  .chips li:nth-child(4) { top: 46%; right: -12%; --dx: 120px; --dy: 60px; --r0: -35deg; --r: 4deg; --d: 0.65s; }
+  .chips li:nth-child(5) { top: 64%; left: -8%; --dx: -90px; --dy: 140px; --r0: 45deg; --r: 6deg; --d: 0.75s; }
+  .chips li:nth-child(6) { top: 72%; right: -16%; --dx: 150px; --dy: 120px; --r0: -20deg; --r: -5deg; --d: 0.85s; background: color-mix(in srgb, var(--color-emerald) 75%, transparent); }
+  .chips li:nth-child(7) { bottom: 4%; left: 6%; --dx: -40px; --dy: 180px; --r0: 60deg; --r: -2deg; --d: 0.95s; background: color-mix(in srgb, var(--color-oxblood) 75%, transparent); }
+  .chips li:nth-child(8) { top: -2%; right: 18%; --dx: 60px; --dy: -160px; --r0: -50deg; --r: 3deg; --d: 1.05s; }
+
+  /* ---------- Подсказка «листайте» ---------- */
+  .scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    translate: -50% 0;
+    width: 1.6rem;
+    height: 2.6rem;
+    border-radius: 99px;
+    border: 1.5px solid color-mix(in srgb, var(--color-parchment) 45%, transparent);
+    display: grid;
+    justify-items: center;
+    padding-top: 0.45rem;
+  }
+  .scroll span { width: 3px; height: 0.55rem; border-radius: 2px; background: var(--color-gold); animation: wheel 1.8s ease-in-out infinite; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes unveil { from { opacity: 0; clip-path: inset(100% 0 0 0 round 999px 999px 1.25rem 1.25rem); } to { clip-path: inset(0 0 0 0 round 999px 999px 1.25rem 1.25rem); } }
+  @keyframes draw { from { transform: scaleX(0); } }
+  @keyframes assemble {
+    from { opacity: 0; translate: var(--dx) var(--dy); rotate: var(--r0); filter: blur(6px); }
+    to { opacity: 1; translate: 0 0; rotate: var(--r); filter: blur(0); }
+  }
+  @keyframes bob { to { translate: 0 -7px; } }
+  @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(0.7rem); opacity: 0; } 100% { opacity: 0; } }
+
   @media (prefers-reduced-motion: reduce) {
-    .copy { animation: none; }
+    .copy > *, .arch, .chips li, .accent::after, .scroll span { animation: none; }
   }
 
-  /* ---------- Планшет: девушка правее, текст шире ---------- */
+  /* ---------- Планшет и телефон ---------- */
   @media (max-width: 60rem) {
-    .hero :global(.hero-bg img) { object-position: 82% 40%; }
-    .copy { max-width: min(30rem, 58vw); }
-  }
-  /* ---------- Телефон: текст сверху, под ним вертикальный кадр целиком — лицо девушки ниже текста ---------- */
-  @media (max-width: 47.99rem) {
-    .hero {
-      align-items: start;
-      min-height: 0;
-      padding-block: 2rem 112vw;
-    }
-    /* кадр 768×1376 по ширине экрана: высота ≈ 179vw, прижат к низу секции */
-    .hero :global(.hero-bg) { top: auto; height: 179vw; }
-    .hero :global(.hero-bg img) { object-position: 50% 100%; }
-    .scrim {
-      background: linear-gradient(0deg,
-        var(--color-walnut) 0%,
-        transparent 10vw,
-        transparent 98vw,
-        color-mix(in srgb, var(--color-walnut) 88%, transparent) 124vw,
-        var(--color-walnut) 150vw);
-    }
-    .copy { max-width: none; }
+    .grid { grid-template-columns: 1fr; }
+    h1 { max-width: 14ch; }
+    .stage { width: min(100% - 4rem, 24rem); margin-top: var(--space-4); }
   }
   @media (max-width: 30rem) {
+    .hero { min-height: 0; }
     .actions { flex-direction: column; align-items: stretch; gap: var(--space-2); }
     .actions .btn { width: 100%; }
     .more { justify-content: space-between; }
+    .stage { width: calc(100% - 5rem); }
+    .chips li { font-size: 0.8rem; padding: 0.35rem 0.7rem; }
+    .chips li:nth-child(n + 7) { display: none; }
+    .chips li:nth-child(1) { left: -12%; }
+    .chips li:nth-child(3) { left: -14%; }
+    .chips li:nth-child(5) { left: -10%; }
+    .scroll { display: none; }
   }
 </style>

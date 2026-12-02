@@ -1,0 +1,111 @@
+---
+/**
+ * «Два формата, одна система»: семинар и курс рядом. Цифры (цена, продолжительность, размер группы, количество)
+ * берутся из опубликованных продуктов; тексты заголовка — home.yaml → formats.
+ */
+import { getPublishedCourses, getPublishedSeminars, type Product } from '../../lib/products';
+import { formatPrice } from '../../lib/format';
+import { getSiteSettings } from '../../lib/site';
+import type { HomeContent } from '../../lib/site';
+
+interface Props {
+  formats: NonNullable<HomeContent['formats']>;
+}
+const { formats: f } = Astro.props;
+const { locale } = await getSiteSettings();
+const [courses, seminars] = await Promise.all([getPublishedCourses(), getPublishedSeminars()]);
+
+function plural(n: number, one: string, few: string, many: string) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+function summary(list: Product[]) {
+  const prices = list.map((p) => p.data.price).filter((v): v is number => v !== undefined);
+  const min = prices.length ? Math.min(...prices) : undefined;
+  const same = prices.length > 0 && prices.every((p) => p === min);
+  const groups = list.map((p) => p.data.groupSize).filter((v): v is number => v !== undefined);
+  return {
+    price: min !== undefined ? `${same ? '' : 'от '}${formatPrice(min, 'EUR', locale)}` : null,
+    duration: list.find((p) => p.data.duration)?.data.duration ?? null,
+    group: groups.length ? Math.max(...groups) : null,
+    format: list.find((p) => p.data.format)?.data.format ?? null,
+  };
+}
+const cards = [
+  seminars.length > 0 && {
+    kind: 'seminar',
+    name: 'Семинар',
+    count: `${seminars.length} ${plural(seminars.length, 'семинар', 'семинара', 'семинаров')} в расписании`,
+    ...summary(seminars),
+  },
+  courses.length > 0 && {
+    kind: 'course',
+    name: 'Курс',
+    count: `${courses.length} ${plural(courses.length, 'курс', 'курса', 'курсов')} в расписании`,
+    ...summary(courses),
+  },
+].filter(Boolean) as { kind: string; name: string; count: string; price: string | null; duration: string | null; group: number | null; format: string | null }[];
+---
+
+{
+  cards.length > 0 && (
+    <section class="formats" aria-labelledby="formats-title">
+      <div class="container">
+        <div class="head">
+          {f.eyebrow && <p class="eyebrow">{f.eyebrow}</p>}
+          <h2 id="formats-title">{f.title}</h2>
+          {f.intro && <p class="intro">{f.intro}</p>}
+        </div>
+        <ul class="cards">
+          {cards.map((c, i) => (
+            <li class:list={['card', c.kind]}>
+              <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{c.name}</h3>
+              {c.price && <p class="price">{c.price}</p>}
+              <dl class="list">
+                {c.duration && (<div><dt>Продолжительность</dt><dd>{c.duration}</dd></div>)}
+                {c.group && (<div><dt>Группа</dt><dd>до {c.group} человек</dd></div>)}
+                {c.format && (<div><dt>Формат</dt><dd>{c.format}</dd></div>)}
+              </dl>
+              <p class="count">{c.count}</p>
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn-primary cta" href="#blizhajshie">Выбрать дату</a>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .formats { padding-block: var(--section-space); background: var(--color-walnut-deep); border-block: 1px solid var(--color-line); }
+  .head { display: grid; gap: var(--space-3); max-width: 46rem; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .head > * { margin: 0; }
+  .head h2 { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.75rem); font-weight: 540; letter-spacing: -0.015em; }
+  .intro { color: var(--color-sepia); font-size: var(--text-lead); line-height: var(--leading-lead); }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem); }
+  .card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: clamp(1.75rem, 1.25rem + 1.5vw, 2.75rem);
+    border-radius: calc(var(--radius) * 4);
+    border: 1px solid var(--glass-border);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--color-emerald) 55%, var(--color-walnut)), var(--color-walnut) 70%);
+    overflow: hidden;
+  }
+  .card.course { background: linear-gradient(160deg, color-mix(in srgb, var(--color-oxblood) 70%, var(--color-walnut)), var(--color-walnut) 70%); }
+  .num { position: absolute; top: 1.2rem; right: 1.6rem; font-family: var(--font-display); font-size: 5rem; font-weight: 300; line-height: 1; color: color-mix(in srgb, var(--color-gold) 30%, transparent); }
+  .card h3 { margin: 0; font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); font-weight: 560; }
+  .price { margin: 0; font-family: var(--font-display); font-size: clamp(2.6rem, 1.8rem + 2.6vw, 4rem); font-weight: 560; line-height: 1; color: var(--color-gold-light); }
+  .list { margin: var(--space-2) 0 0; display: grid; gap: 0; border-top: 1px solid var(--glass-border); }
+  .list div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.8rem; border-bottom: 1px solid var(--glass-border); }
+  .list dt { color: var(--color-sepia); }
+  .list dd { margin: 0; font-weight: var(--weight-semibold); text-align: right; }
+  .count { margin: 0; font-size: var(--text-small); color: var(--color-gold-light); }
+  .cta { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  @media (max-width: 52rem) { .cards { grid-template-columns: 1fr; } }
+</style>

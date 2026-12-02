@@ -12,6 +12,8 @@ import HomeResults from '../components/home/HomeResults.astro';
 import HomeAuthor from '../components/home/HomeAuthor.astro';
 import HomeClosing from '../components/home/HomeClosing.astro';
 import ShelfDivider from '../components/brand/ShelfDivider.astro';
+import HomeShelf from '../components/home/HomeShelf.astro';
+import HomeFormats from '../components/home/HomeFormats.astro';
 import { getHomeContent } from '../lib/site';
 
 const home = await getHomeContent();
@@ -19,10 +21,12 @@ const home = await getHomeContent();
 
 <BaseLayout title={home.seo?.title} description={home.seo?.description} fullBleed>
   <HomeHero hero={home.hero} />
+  {home.upcoming && <HomeShelf upcoming={home.upcoming} />}
   {home.directions && <HomeDirections directions={home.directions} />}
+  {home.method && <HomeMethod method={home.method} />}
+  {home.formats && <HomeFormats formats={home.formats} />}
   <ShelfDivider />
   {home.philosophy && <HomePhilosophy philosophy={home.philosophy} />}
-  {home.method && <HomeMethod method={home.method} />}
   {home.results && <HomeResults results={home.results} />}
   {home.author && <HomeAuthor author={home.author} />}
   {home.closing && <HomeClosing closing={home.closing} />}

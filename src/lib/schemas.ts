@@ -261,7 +261,24 @@ export const homeSchema = z.strictObject({
     secondaryLinks: z.array(link).max(3).default([]),
     /** Описание фотографии первого экрана для экранных читалок. */
     imageAlt: nonEmpty(200).optional(),
+    /** Грамматические темы, которые «собираются» вокруг фото на первом экране (темы курсов и семинаров). */
+    chips: z.array(nonEmpty(40)).max(10).default([]),
   }),
+  /** «Ближайшие занятия»: полка из опубликованных курсов и семинаров с датой старта. */
+  upcoming: z
+    .strictObject({
+      ...sectionHead,
+      intro: textBlock(300).optional(),
+      allLink: link.optional(),
+    })
+    .optional(),
+  /** Сравнение форматов (семинар и курс); цифры берутся из данных продуктов. */
+  formats: z
+    .strictObject({
+      ...sectionHead,
+      intro: textBlock(300).optional(),
+    })
+    .optional(),
   /** Раздел «Обучение» на главной: заголовок; подразделы — src/data/directions.yaml. */
   directions: z
     .strictObject({
