@@ -29,7 +29,7 @@ const reviewItems = (await getReviewsForProducts([...courses, ...seminars])).map
 }));
 ---
 
-<BaseLayout title={d.title} description={d.lead ?? d.subtitle} fullBleed>
+<BaseLayout title={d.title} description={d.lead ?? (d.benefit ? `${d.benefit.title}. ${d.benefit.text}` : d.subtitle)} fullBleed>
   <section class="program" aria-labelledby="direction-title">
     <PhotoBackdrop src={shelves} eager />
     <div class="scrim" aria-hidden="true"></div>
@@ -41,6 +41,14 @@ const reviewItems = (await getReviewsForProducts([...courses, ...seminars])).map
           <h1 id="direction-title" lang="de">{d.title}</h1>
           {d.subtitle && <p class="subtitle">{d.subtitle}</p>}
           {d.status === 'active' && d.lead && <p class="lead">{d.lead}</p>}
+          {
+            d.status === 'active' && d.benefit && (
+              <div class="benefit">
+                <p class="benefit-title">{d.benefit.title}</p>
+                <p class="benefit-text">{d.benefit.text}</p>
+              </div>
+            )
+          }
         </div>
         <div class="head-actions">
           <TrialVideoLink direction={direction} tone="dark" />
@@ -155,6 +163,17 @@ const reviewItems = (await getReviewsForProducts([...courses, ...seminars])).map
   }
   .subtitle { margin: 0; color: var(--color-gold-light); font-size: var(--text-lead); font-weight: var(--weight-medium); }
   .lead { margin: 0; color: var(--color-parchment); max-width: 44ch; }
+  .benefit {
+    margin-top: var(--space-2);
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--color-accent);
+    display: grid;
+    gap: 0.35rem;
+    max-width: 40rem;
+  }
+  .benefit p { margin: 0; }
+  .benefit-title { font-family: var(--font-display); font-size: var(--text-h3); line-height: var(--leading-h3); color: var(--color-parchment); text-wrap: balance; }
+  .benefit-text { color: var(--color-sepia); }
 
   .prep-body {
     padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);

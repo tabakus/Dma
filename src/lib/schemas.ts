@@ -349,6 +349,8 @@ export const directionSchema = z.strictObject({
   /** active — есть программа; preparing — подраздел в подготовке. */
   status: z.enum(['active', 'preparing']),
   lead: textBlock(300).optional(),
+  /** Преимущество обучения под названием страницы: короткий заголовок и строка пояснения. */
+  benefit: z.strictObject({ title: nonEmpty(80), text: textBlock(200) }).optional(),
   /** Фраза над колонками курсов и семинаров, например «Два формата — одна система». */
   formatsTitle: nonEmpty(80).optional(),
   /** Текст для подраздела в подготовке. */

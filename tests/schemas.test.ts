@@ -179,6 +179,8 @@ test('подраздел обязателен и только из списка'
 test('подраздел: видео без ссылки — муляж; ссылка только https', () => {
   const base = { title: 'Deutsche Grammatik', path: '/deutsche-grammatik/', status: 'active', video: { label: 'Пробный видеоурок', href: null, placeholder: 'Скоро' } };
   assert.ok(directionSchema.safeParse(base).success);
+  assert.ok(directionSchema.safeParse({ ...base, benefit: { title: 'Т', text: 'т' } }).success);
+  assert.ok(!directionSchema.safeParse({ ...base, benefit: { title: 'Т' } }).success);
   assert.ok(directionSchema.safeParse({ ...base, video: { ...base.video, href: 'https://example.org/v' } }).success);
   assert.ok(!directionSchema.safeParse({ ...base, video: { ...base.video, href: 'javascript:alert(1)' } }).success);
   assert.ok(!directionSchema.safeParse({ ...base, video: { ...base.video, href: 'http://example.org/v' } }).success);
