@@ -125,6 +125,19 @@ test('главная: методика требует хотя бы двух ш�
   assert.ok(!homeSchema.safeParse({ ...minimalHome, heroo: {} }).success);
 });
 
+test('главная: философия — заголовок и 1–4 абзаца; старые поля statement/text отклоняются', () => {
+  assert.ok(homeSchema.safeParse({ ...minimalHome, philosophy: { title: 'Акцент – на [[грамматике]]', paragraphs: ['a', 'b'] } }).success);
+  assert.ok(!homeSchema.safeParse({ ...minimalHome, philosophy: { title: 'Т', paragraphs: [] } }).success);
+  assert.ok(!homeSchema.safeParse({ ...minimalHome, philosophy: { title: 'Т', paragraphs: ['a', 'b', 'c', 'd', 'e'] } }).success);
+  assert.ok(!homeSchema.safeParse({ ...minimalHome, philosophy: { statement: 'С', text: 'т' } }).success);
+});
+
+test('главная: методика принимает вступление (intro) и подводку к шагам (stepsTitle)', () => {
+  const steps = [{ title: 'a', text: 'b' }, { title: 'c', text: 'd' }];
+  assert.ok(homeSchema.safeParse({ ...minimalHome, method: { title: 'М', intro: ['x', 'y'], stepsTitle: 'Ш', lead: 'л', steps } }).success);
+  assert.ok(!homeSchema.safeParse({ ...minimalHome, method: { title: 'М', intro: [], steps } }).success);
+});
+
 test('настройки: headerCta необязательна и проверяется как внутренняя ссылка', () => {
   const base = {
     name: 'X', locale: 'ru', defaultDescription: 'D', contactEmail: null, nav: [{ label: 'Главная', href: '/' }], footerNav: [],

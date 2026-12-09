@@ -286,17 +286,24 @@ export const homeSchema = z.strictObject({
       intro: textBlock(300).optional(),
     })
     .optional(),
+  /** Философия: заголовок (фрагмент в [[скобках]] выделяется) и абзацы; первый абзац — крупнее. */
   philosophy: z
     .strictObject({
-      statement: nonEmpty(160),
-      text: textBlock(400).optional(),
+      title: nonEmpty(120),
+      paragraphs: z.array(textBlock(400)).min(1).max(4),
       /** Пример исправленной ошибки: неверный и верный вариант (немецкий). */
       example: z.strictObject({ wrong: nonEmpty(120), right: nonEmpty(120), note: nonEmpty(160).optional() }).optional(),
     })
     .optional(),
+  /**
+   * Методика: вступление (для кого и зачем: title + intro), затем шаги.
+   * stepsTitle и lead — подводка над шагами.
+   */
   method: z
     .strictObject({
       ...sectionHead,
+      intro: z.array(textBlock(400)).min(1).max(4).optional(),
+      stepsTitle: nonEmpty(120).optional(),
       lead: textBlock(300).optional(),
       steps: z.array(z.strictObject({ title: nonEmpty(60), text: textBlock(240) })).min(2).max(6),
     })

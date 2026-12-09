@@ -1,6 +1,6 @@
 ---
 /**
- * Методика: от отдельных правил — к системе. Тексты — home.yaml → method.
+ * Методика: для кого курсы и зачем (title + intro), затем путь от отдельных правил к системе. Тексты — home.yaml → method.
  * Фон — раскрытая книга под зелёной лампой (src/assets/library/desk-lamp.jpg): свет справа, тень слева под текстом.
  * Последовательность шагов (порядок — часть содержания, поэтому они пронумерованы).
  */
@@ -22,9 +22,19 @@ const { method: m } = Astro.props;
       <div class="head">
         {m.eyebrow && <p class="eyebrow">{m.eyebrow}</p>}
         <h2 id="method-title">{m.title}</h2>
-        {m.lead && <p class="lead">{m.lead}</p>}
+        {m.intro && m.intro.map((t, i) => <p class:list={['intro', { first: i === 0 }]}>{t}</p>)}
+        {!m.stepsTitle && m.lead && <p class="lead">{m.lead}</p>}
       </div>
     </div>
+
+    {
+      m.stepsTitle && (
+        <div class="steps-head">
+          <h3>{m.stepsTitle}</h3>
+          {m.lead && <p class="lead">{m.lead}</p>}
+        </div>
+      )
+    }
 
     <ol class="steps">
       {
@@ -61,6 +71,19 @@ const { method: m } = Astro.props;
   .head { display: grid; gap: var(--space-3); max-width: 32rem; }
   .head > * { margin: 0; }
   .lead { font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--color-sepia); max-width: 34ch; }
+  .intro { font-size: var(--text-body); line-height: var(--leading-body); color: var(--color-sepia); max-width: 44ch; text-wrap: pretty; }
+  .intro.first { font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--color-parchment); }
+  .steps-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-top: 1px solid var(--color-line);
+  }
+  .steps-head h3 { margin: 0; font-size: var(--text-h3); line-height: var(--leading-h3); }
+  .steps-head .lead { margin: 0; max-width: 46ch; }
 
   /* ---------- Шаги ---------- */
   .steps {

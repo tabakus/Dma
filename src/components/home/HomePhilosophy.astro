@@ -1,22 +1,29 @@
 ---
 /**
- * Философия бренда: ошибки — нормальная часть обучения. Тексты — home.yaml → philosophy.
+ * Философия бренда: акцент — на грамматике. Тексты — home.yaml → philosophy.
  * Светлая «страница» (класс paper): пергамент на тёмном фоне сайта.
- * Пример исправления показывает идею «Akzent» на живом немецком предложении.
+ * Слева заголовок и первый абзац (тезис), справа остальные абзацы и пример исправления.
  */
 import type { HomeContent } from '../../lib/site';
+import { splitAccent } from '../../lib/text';
 
 interface Props {
   philosophy: NonNullable<HomeContent['philosophy']>;
 }
 const { philosophy: p } = Astro.props;
+const [first, ...rest] = p.paragraphs;
 ---
 
-<section class="philosophy paper" aria-label="Наш подход к ошибкам">
+<section class="philosophy paper" aria-labelledby="philosophy-title">
   <div class="container grid">
-    <p class="statement">{p.statement}</p>
+    <div class="main">
+      <h2 id="philosophy-title" class="statement">
+        {splitAccent(p.title).map((part) => (part.accent ? <span class="accent">{part.text}</span> : part.text))}
+      </h2>
+      <p class="thesis">{first}</p>
+    </div>
     <div class="side">
-      {p.text && <p class="text">{p.text}</p>}
+      {rest.map((t) => <p class="text">{t}</p>)}
       {
         p.example && (
           <figure class="example">
@@ -42,8 +49,9 @@ const { philosophy: p } = Astro.props;
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: clamp(2rem, 1rem + 4vw, 5rem);
-    align-items: end;
+    align-items: center;
   }
+  .main { display: grid; gap: clamp(1.25rem, 1rem + 1vw, 2rem); }
   .statement {
     margin: 0;
     font-family: var(--font-display);
@@ -55,8 +63,20 @@ const { philosophy: p } = Astro.props;
     letter-spacing: var(--tracking-h1);
     text-wrap: balance;
   }
+  .accent { color: var(--color-oxblood); font-style: normal; }
+  .thesis {
+    margin: 0;
+    max-width: 30ch;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--color-gold);
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+    color: var(--color-heading);
+    text-wrap: pretty;
+  }
   .side { display: grid; gap: var(--space-4); }
-  .text { margin: 0; font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--color-muted); }
+  .text { margin: 0; font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--color-muted); text-wrap: pretty; }
   .example {
     margin: 0;
     padding: var(--space-4);
