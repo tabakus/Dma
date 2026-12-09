@@ -10,18 +10,27 @@ import type { Course, Seminar, Product } from '../../lib/products';
 interface Props {
   courses: Course[];
   seminars: Seminar[];
-  /** Фраза над группами, например «Два формата — одна система». */
+  /** Фраза над группами, например «Два формата обучения – курсы и семинары». */
   title?: string;
+  /** Вступление под фразой и описания групп (directions.yaml → formatsText). */
+  text?: { intro?: string; courses?: string; seminars?: string };
 }
-const { courses, seminars, title } = Astro.props;
-const groups: { kind: 'course' | 'seminar'; label: string; items: Product[] }[] = [
-  { kind: 'course', label: 'Курсы', items: courses },
-  { kind: 'seminar', label: 'Семинары', items: seminars },
+const { courses, seminars, title, text } = Astro.props;
+const groups: { kind: 'course' | 'seminar'; label: string; about?: string; items: Product[] }[] = [
+  { kind: 'course', label: 'Курсы', about: text?.courses, items: courses },
+  { kind: 'seminar', label: 'Семинары', about: text?.seminars, items: seminars },
 ];
 ---
 
 <div class="formats">
-  {title && <h2 class="formats-title">{title}</h2>}
+  {
+    (title || text?.intro) && (
+      <div class="formats-head">
+        {title && <h2 class="formats-title">{title}</h2>}
+        {text?.intro && <p class="intro">{text.intro}</p>}
+      </div>
+    )
+  }
   {
     groups.map((g) => (
       <section class:list={['group', g.kind]} aria-labelledby={`group-${g.kind}`}>
@@ -29,6 +38,7 @@ const groups: { kind: 'course' | 'seminar'; label: string; items: Product[] }[] 
           <span class="mark" aria-hidden="true" />
           {g.label}
         </h3>
+        {g.about && <p class="about">{g.about}</p>}
         {g.items.length === 0 ? (
           <p class="empty">Программа в подготовке</p>
         ) : (
@@ -53,6 +63,16 @@ const groups: { kind: 'course' | 'seminar'; label: string; items: Product[] }[] 
     line-height: var(--leading-h3);
     text-shadow: 0 2px 16px var(--color-walnut-deep);
   }
+  .formats-head { display: grid; gap: var(--space-3); }
+  .intro, .about {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--color-parchment);
+    text-shadow: 0 1px 12px var(--color-walnut-deep);
+    text-wrap: pretty;
+  }
+  .intro { font-size: var(--text-lead); line-height: var(--leading-lead); }
+  .about { color: var(--color-sepia); margin-bottom: var(--space-2); }
   .group { display: grid; gap: var(--space-3); }
   .group-title {
     display: flex;

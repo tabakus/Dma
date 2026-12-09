@@ -261,7 +261,24 @@ export const homeSchema = z.strictObject({
     secondaryLinks: z.array(link).max(3).default([]),
     /** Описание фотографии первого экрана для экранных читалок. */
     imageAlt: nonEmpty(200).optional(),
+    /** Грамматические темы, которые «собираются» вокруг фото на первом экране (темы курсов и семинаров). */
+    chips: z.array(nonEmpty(40)).max(10).default([]),
   }),
+  /** «Ближайшие занятия»: полка из опубликованных курсов и семинаров с датой старта. */
+  upcoming: z
+    .strictObject({
+      ...sectionHead,
+      intro: textBlock(300).optional(),
+      allLink: link.optional(),
+    })
+    .optional(),
+  /** Сравнение форматов (семинар и курс); цифры берутся из данных продуктов. */
+  formats: z
+    .strictObject({
+      ...sectionHead,
+      intro: textBlock(300).optional(),
+    })
+    .optional(),
   /** Раздел «Обучение» на главной: заголовок; подразделы — src/data/directions.yaml. */
   directions: z
     .strictObject({
@@ -269,17 +286,24 @@ export const homeSchema = z.strictObject({
       intro: textBlock(300).optional(),
     })
     .optional(),
+  /** Философия: заголовок (фрагмент в [[скобках]] выделяется) и абзацы; первый абзац — крупнее. */
   philosophy: z
     .strictObject({
-      statement: nonEmpty(160),
-      text: textBlock(400).optional(),
+      title: nonEmpty(120),
+      paragraphs: z.array(textBlock(400)).min(1).max(4),
       /** Пример исправленной ошибки: неверный и верный вариант (немецкий). */
       example: z.strictObject({ wrong: nonEmpty(120), right: nonEmpty(120), note: nonEmpty(160).optional() }).optional(),
     })
     .optional(),
+  /**
+   * Методика: вступление (для кого и зачем: title + intro), затем шаги.
+   * stepsTitle и lead — подводка над шагами.
+   */
   method: z
     .strictObject({
       ...sectionHead,
+      intro: z.array(textBlock(400)).min(1).max(4).optional(),
+      stepsTitle: nonEmpty(120).optional(),
       lead: textBlock(300).optional(),
       steps: z.array(z.strictObject({ title: nonEmpty(60), text: textBlock(240) })).min(2).max(6),
     })
@@ -325,8 +349,14 @@ export const directionSchema = z.strictObject({
   /** active — есть программа; preparing — подраздел в подготовке. */
   status: z.enum(['active', 'preparing']),
   lead: textBlock(300).optional(),
+  /** Преимущество обучения под названием страницы: короткий заголовок и строка пояснения. */
+  benefit: z.strictObject({ title: nonEmpty(80), text: textBlock(200) }).optional(),
   /** Фраза над колонками курсов и семинаров, например «Два формата — одна система». */
   formatsTitle: nonEmpty(80).optional(),
+  /** Тексты о форматах: вступление под formatsTitle и описания над группами «Курсы» и «Семинары». */
+  formatsText: z
+    .strictObject({ intro: textBlock(500).optional(), courses: textBlock(900).optional(), seminars: textBlock(600).optional() })
+    .optional(),
   /** Текст для подраздела в подготовке. */
   preparingText: nonEmpty(200).optional(),
   /** Пробный видеоурок. Пока href = null, показывается муляж с пометкой «скоро». */

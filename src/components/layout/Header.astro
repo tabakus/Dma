@@ -28,7 +28,7 @@ const isCurrent = (href: string) => {
           <>
             {/* Слоган — часть знака: строки растянуты ровно на ширину надписи логотипа (SVG textLength),
                 координаты по горизонтали совпадают с viewBox логотипа (-9.5 … 390.13, надпись 0 … 380). */}
-            <svg class="tagline" viewBox="-9.5 0 399.63 96" aria-hidden="true" focusable="false">
+            <svg class="tagline" viewBox="-9.5 6 399.63 90" aria-hidden="true" focusable="false">
               {taglineLines[0] && (
                 <text x="0" y="42" textLength="380" lengthAdjust="spacing" class="t1">
                   {taglineLines[0]}
@@ -88,8 +88,8 @@ const isCurrent = (href: string) => {
   .brand { display: grid; gap: 0.3rem; padding-block: 0.6rem; min-width: 0; flex: 0 1 auto; }
   .menu-toggle { flex: none; }
   /* Логотип и слоган — один блок одинаковой ширины (ширину задаёт логотип в Logo.astro) */
-  .brand { gap: 0.35rem; }
-  .tagline { display: block; width: auto; height: calc(var(--logo-h) * 96 / 114); overflow: visible; fill: var(--color-logo-light); }
+  .brand { gap: 0.15rem; }
+  .tagline { display: block; width: auto; height: calc(var(--logo-h) * 90 / 114); overflow: visible; fill: var(--color-logo-light); }
   .tagline .t1 { font-family: var(--font-display); font-weight: 600; font-size: 44px; }
   .tagline .t2 { font-family: var(--font-body); font-weight: 500; font-size: 30px; }
   .menu {
