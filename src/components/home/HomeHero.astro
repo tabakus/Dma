@@ -5,6 +5,7 @@
  * Слева — заголовок и действия. На матовом стекле поверх затемнённой части фото «собираются»
  * немецкие предложения (hero.sentences): слова встают по местам, рамка глагола загорается золотыми скобками.
  * Один момент загрузки: фото проявляется, заголовок выходит по словам, собирается первое предложение.
+ * Кнопка «Выбрать обучение» слегка притягивается к курсору; по акцентным словам заголовка раз в 7 с проходит блик.
  * С prefers-reduced-motion — всё сразу на местах, предложения не сменяются.
  * Фото: src/assets/library/hero-online-lesson.jpg (сгенерировано владельцем в Gemini, 09.12.2026; увеличено ×3 ESRGAN).
  */
@@ -156,8 +157,13 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
     }
   }
 
-  // Лёгкий параллакс фото за курсором (только мышь, без уменьшения движения).
+  // Лёгкий параллакс фото и притяжение кнопки к курсору (только мышь, без уменьшения движения).
   if (hero && !still && matchMedia('(pointer: fine)').matches) {
+    const btn = hero.querySelector<HTMLElement>('.btn-primary');
+    const pull = (x: string, y: string) => {
+      btn?.style.setProperty('--mx', x);
+      btn?.style.setProperty('--my', y);
+    };
     let raf = 0;
     hero.addEventListener('pointermove', (e) => {
       cancelAnimationFrame(raf);
@@ -165,8 +171,15 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
         const r = hero.getBoundingClientRect();
         hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
         hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        if (!btn) return;
+        const b = btn.getBoundingClientRect();
+        const dx = e.clientX - (b.left + b.width / 2);
+        const dy = e.clientY - (b.top + b.height / 2);
+        if (Math.hypot(dx, dy) < 130) pull(`${(dx * 0.22).toFixed(1)}px`, `${(dy * 0.3).toFixed(1)}px`);
+        else pull('0px', '0px');
       });
     });
+    hero.addEventListener('pointerleave', () => pull('0px', '0px'));
   }
 </script>
 
@@ -364,12 +377,40 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
   @keyframes fill { to { transform: scaleX(1); } }
   @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(0.7rem); opacity: 0; } 100% { opacity: 0; } }
 
+  /* кнопка слегка притягивается к курсору */
+  .actions .btn-primary {
+    translate: var(--mx, 0px) var(--my, 0px);
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s, translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* блик по акцентным словам заголовка: раз в 7 секунд */
+  .w.accent {
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
+    background: linear-gradient(100deg, var(--color-accent) 42%, color-mix(in srgb, var(--color-accent) 35%, var(--color-parchment)) 50%, var(--color-accent) 58%) 100% 0 / 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation-name: word, shine;
+    animation-duration: 0.9s, 7s;
+    animation-delay: calc(0.25s + var(--n) * 0.055s), calc(2.4s + var(--n) * 0.06s);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), ease-in-out;
+    animation-iteration-count: 1, infinite;
+    animation-fill-mode: both;
+  }
+  @keyframes shine {
+    0% { background-position: 100% 0; }
+    22%, 100% { background-position: 0% 0; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .visual, .w, .eyebrow, .lead, .actions, .frame, .scroll span { animation: none; }
     .photo { transition: none; translate: none; }
     .s.is-on .t { animation: none; opacity: 1; }
     .s.is-on .v::before { animation: none; transform: none; }
     .progress { display: none; }
+    .w.accent { animation: none; }
+    .actions .btn-primary { translate: none; }
   }
 
   /* ---------- Планшет и телефон: фото сверху, растворяется вниз ---------- */
