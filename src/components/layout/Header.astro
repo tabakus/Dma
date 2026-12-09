@@ -9,6 +9,8 @@ import { getSiteSettings } from '../../lib/site';
 
 const site = await getSiteSettings();
 const taglineLines = (site.tagline ?? '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 2);
+/** Высота слогана в единицах viewBox: одна строка или две. */
+const taglineH = taglineLines.length > 1 ? 90 : 46;
 const current = Astro.url.pathname;
 
 /** Активный пункт: точное совпадение для главной, по префиксу для разделов; якоря активными не считаются. */
@@ -28,7 +30,7 @@ const isCurrent = (href: string) => {
           <>
             {/* Слоган — часть знака: строки растянуты ровно на ширину надписи логотипа (SVG textLength),
                 координаты по горизонтали совпадают с viewBox логотипа (-9.5 … 390.13, надпись 0 … 380). */}
-            <svg class="tagline" viewBox="-9.5 6 399.63 90" aria-hidden="true" focusable="false">
+            <svg class:list={['tagline', { one: taglineLines.length < 2 }]} viewBox={`-9.5 6 399.63 ${taglineH}`} aria-hidden="true" focusable="false">
               {taglineLines[0] && (
                 <text x="0" y="42" textLength="380" lengthAdjust="spacing" class="t1">
                   {taglineLines[0]}
@@ -90,6 +92,7 @@ const isCurrent = (href: string) => {
   /* Логотип и слоган — один блок одинаковой ширины (ширину задаёт логотип в Logo.astro) */
   .brand { gap: 0.15rem; }
   .tagline { display: block; width: auto; height: calc(var(--logo-h) * 90 / 114); overflow: visible; fill: var(--color-logo-light); }
+  .tagline.one { height: calc(var(--logo-h) * 46 / 114); }
   .tagline .t1 { font-family: var(--font-display); font-weight: 600; font-size: 44px; }
   .tagline .t2 { font-family: var(--font-body); font-weight: 500; font-size: 30px; }
   .menu {

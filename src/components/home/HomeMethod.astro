@@ -22,7 +22,15 @@ const { method: m } = Astro.props;
       <div class="head">
         {m.eyebrow && <p class="eyebrow">{m.eyebrow}</p>}
         <h2 id="method-title">{m.title}</h2>
-        {m.intro && m.intro.map((t, i) => <p class:list={['intro', { first: i === 0 }]}>{t}</p>)}
+        {
+          m.intro && (
+            <div class="intro-cols">
+              {m.intro.map((t, i) => (
+                <p class:list={['intro', { first: i === 0 }]}>{t}</p>
+              ))}
+            </div>
+          )
+        }
         {!m.stepsTitle && m.lead && <p class="lead">{m.lead}</p>}
       </div>
     </div>
@@ -63,16 +71,26 @@ const { method: m } = Astro.props;
     position: absolute;
     inset: 0;
     z-index: -1;
+    /* фото — фон: равномерное затемнение по всей ширине, лампа мягко светит сквозь, к шагам — в цвет страницы */
     background:
-      linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--color-walnut) 90%, transparent) 64%, var(--color-walnut) 100%),
-      linear-gradient(90deg, var(--color-walnut) 0%, color-mix(in srgb, var(--color-walnut) 85%, transparent) 30%, transparent 62%);
+      linear-gradient(180deg, transparent 40%, var(--color-walnut) 92%),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-walnut) 88%, transparent) 0%, color-mix(in srgb, var(--color-walnut) 74%, transparent) 55%, color-mix(in srgb, var(--color-walnut) 55%, transparent) 100%);
   }
-  .top { min-height: clamp(14rem, 8rem + 18vw, 26rem); margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); display: grid; align-content: start; }
-  .head { display: grid; gap: var(--space-3); max-width: 32rem; }
+  .top { margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .head { display: grid; gap: var(--space-3); }
   .head > * { margin: 0; }
+  .head h2 { max-width: 27ch; margin-bottom: var(--space-3); text-wrap: balance; }
+  /* вступление — три колонки на всю ширину, над каждой тонкая золотая линия */
+  .intro-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: clamp(1.25rem, 1rem + 1.5vw, 2.5rem);
+  }
+  .intro-cols .intro { max-width: none; padding-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent); }
   .lead { font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--color-sepia); max-width: 34ch; }
   .intro { font-size: var(--text-body); line-height: var(--leading-body); color: var(--color-sepia); max-width: 44ch; text-wrap: pretty; }
-  .intro.first { font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--color-parchment); }
+  .intro { color: var(--color-parchment); }
+  .intro.first { border-top-color: var(--color-gold); }
   .steps-head {
     display: flex;
     flex-wrap: wrap;
@@ -141,7 +159,7 @@ const { method: m } = Astro.props;
     .method :global(.method-bg) { bottom: auto; height: 20rem; }
     .method :global(.method-bg img) { object-position: 72% 40%; }
     .scrim { background: linear-gradient(180deg, transparent 0, transparent 8rem, var(--color-walnut) 19.5rem); }
-    .top { min-height: 0; padding-top: 18rem; }
+    .top { padding-top: 18rem; }
   }
   @media (max-width: 36rem) {
     .steps { grid-template-columns: 1fr; gap: 0; }
