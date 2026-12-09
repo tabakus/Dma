@@ -5,9 +5,9 @@ name = "deutschmitakzent"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-11-01"
 
-# Необязательное KV-хранилище для ограничения частоты заявок и защиты от повторной отправки.
-# Без него обработчик работает, но эти две проверки выполняются только на стороне браузера
-# и правилами Cloudflare (см. docs/architecture.md). Раскомментировать после создания namespace:
-# [[kv_namespaces]]
-# binding = "APPLICATION_KV"
-# id = "<id namespace из панели Cloudflare>"
+# KV-хранилище для ограничения частоты заявок и защиты от повторной отправки
+# (namespace «deutschmitakzent-application», создано владельцем 09.12.2026; решение по В-5).
+# ID namespace не секрет: доступ к данным есть только у функций этого проекта.
+[[kv_namespaces]]
+binding = "APPLICATION_KV"
+id = "e815c0cb445144e59e99c172151ef4c9"
