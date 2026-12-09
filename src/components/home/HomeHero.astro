@@ -205,8 +205,8 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
     height: 100%;
     object-fit: cover;
     object-position: 50% 42%;
-    /* тонировка под палитру: приглушить синий, согреть свет */
-    filter: saturate(0.62) sepia(0.38) contrast(1.06) brightness(0.84);
+    /* лёгкая коррекция: фото уже в тёплой палитре, сочность сохраняем */
+    filter: saturate(1.04) contrast(1.04) brightness(0.94);
     scale: 1.06;
     translate: calc(var(--px) * -14px) calc(var(--py) * -10px);
     transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
