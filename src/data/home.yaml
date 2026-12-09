@@ -21,8 +21,8 @@ content:
         href: /deutsche-grammatik/
       - label: "Старт карьеры"
         href: /berufseinstieg/
-    # Фото первого экрана: src/assets/library/hero-reader-library.jpg (сгенерировано владельцем, 09.12.2026)
-    imageAlt: "Девушка с ноутбуком и книгой за столом в старинной библиотеке"        # [предложение]
+    # Фото первого экрана: src/assets/library/hero-online-lesson.jpg (сгенерировано владельцем, 09.12.2026)
+    imageAlt: "Девушка на онлайн-занятии по видеосвязи в старинной библиотеке" # [предложение]
     sentences:                                                                   # [предложение]; [ ] — части рамки
       - topic: "Perfekt"
         text: "Ich [habe] gestern zum ersten Mal frei [gesprochen]."

@@ -6,10 +6,10 @@
  * немецкие предложения (hero.sentences): слова встают по местам, рамка глагола загорается золотыми скобками.
  * Один момент загрузки: фото проявляется, заголовок выходит по словам, собирается первое предложение.
  * С prefers-reduced-motion — всё сразу на местах, предложения не сменяются.
- * Фото: src/assets/library/hero-reader-library.jpg (сгенерировано владельцем в Gemini, 09.12.2026; увеличено ×3 ESRGAN).
+ * Фото: src/assets/library/hero-online-lesson.jpg (сгенерировано владельцем в Gemini, 09.12.2026; увеличено ×3 ESRGAN).
  */
 import { Image } from 'astro:assets';
-import photo from '../../assets/library/hero-reader-library.jpg';
+import photo from '../../assets/library/hero-online-lesson.jpg';
 import { splitAccent } from '../../lib/text';
 import type { HomeContent } from '../../lib/site';
 
@@ -49,7 +49,7 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
     <Image
       src={photo}
       alt={hero.imageAlt ?? ''}
-      widths={[640, 960, 1400, 2000]}
+      widths={[640, 960, 1400, 2000, 2800]}
       sizes="(max-width: 60rem) 100vw, 64vw"
       loading="eager"
       fetchpriority="high"
@@ -204,7 +204,7 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 42%;
+    object-position: 74% 40%;
     /* лёгкая коррекция: фото уже в тёплой палитре, сочность сохраняем */
     filter: saturate(1.04) contrast(1.04) brightness(0.94);
     scale: 1.06;
@@ -383,7 +383,7 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
       margin-bottom: clamp(-3rem, -6vw, -1.25rem);
       --fade: linear-gradient(0deg, transparent 0%, rgb(0 0 0 / 0.35) 22%, #000 62%), linear-gradient(90deg, #000, #000);
     }
-    .photo { object-position: 50% 62%; translate: none; }
+    .photo { object-position: 62% 40%; translate: none; }
     .grid { grid-template-columns: 1fr; gap: var(--space-6, 2.5rem); }
     .frame { justify-self: stretch; width: 100%; margin: 0; }
   }
