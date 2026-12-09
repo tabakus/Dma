@@ -140,9 +140,9 @@ production-ветка `main`. Технический каркас доступе
 
 | Шаг | Нужное решение | Вопрос |
 | --- | --- | --- |
-| SMTP-переменные (раздел 5) | SMTP-провайдер, адреса отправителя и получателя | В-1…В-3 |
+| SMTP-переменные (раздел 5) | Решено: Brevo, `noreply@` → `info@`; заданы как Secrets в Production 09.12.2026 | В-3 |
 | Проверка реальной отправки | То же | В-11, `docs/smtp.md` |
-| KV `APPLICATION_KV` и правило Rate Limiting | Отдельное решение (не подключать без согласования) | В-5 |
+| KV `APPLICATION_KV` | Решено: подключено в `wrangler.toml` 09.12.2026; правило Rate Limiting не настраивалось | — |
 | Публикация Impressum, Datenschutzerklärung, текста согласия | Тексты от специалиста | В-6…В-8 |
 | Исправление П-2, П-3 (по желанию) | Согласование изменения кода | В-20 |
 
@@ -167,7 +167,7 @@ production-ветка `main`. Технический каркас доступе
 | `ALLOWED_ORIGINS` | Preview — можно сейчас; Production — после домена | Preview: адрес ветки `https://<ветка>.<проект>.pages.dev` (П-2). Production: адрес production-деплоя и, после подключения домена, `https://deutschmitakzent.de` |
 | `NODE_VERSION` | Сейчас | `22.23.4` (переменная сборки, не секрет) |
 | `SITE_URL` | По желанию | По умолчанию `https://deutschmitakzent.de`. Пока домен не подключён, canonical и sitemap указывают на него — для preview это допустимо |
-| `APPLICATION_KV` (KV binding) | Только после решения по В-5 | Привязка задаётся в `wrangler.toml` (секция уже подготовлена в комментарии) |
+| `APPLICATION_KV` (KV binding) | Подключено 09.12.2026 | Привязка задана в `wrangler.toml` (namespace `deutschmitakzent-application`) |
 
 Пока не заданы все SMTP-переменные, функция отвечает `not_configured`, писем не отправляет.
 
