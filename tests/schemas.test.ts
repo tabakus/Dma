@@ -181,6 +181,8 @@ test('подраздел: видео без ссылки — муляж; ссы�
   assert.ok(directionSchema.safeParse(base).success);
   assert.ok(directionSchema.safeParse({ ...base, benefit: { title: 'Т', text: 'т' } }).success);
   assert.ok(!directionSchema.safeParse({ ...base, benefit: { title: 'Т' } }).success);
+  assert.ok(directionSchema.safeParse({ ...base, formatsText: { intro: 'в', courses: 'к', seminars: 'с' } }).success);
+  assert.ok(!directionSchema.safeParse({ ...base, formatsText: { course: 'к' } }).success);
   assert.ok(directionSchema.safeParse({ ...base, video: { ...base.video, href: 'https://example.org/v' } }).success);
   assert.ok(!directionSchema.safeParse({ ...base, video: { ...base.video, href: 'javascript:alert(1)' } }).success);
   assert.ok(!directionSchema.safeParse({ ...base, video: { ...base.video, href: 'http://example.org/v' } }).success);

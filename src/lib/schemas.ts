@@ -353,6 +353,10 @@ export const directionSchema = z.strictObject({
   benefit: z.strictObject({ title: nonEmpty(80), text: textBlock(200) }).optional(),
   /** Фраза над колонками курсов и семинаров, например «Два формата — одна система». */
   formatsTitle: nonEmpty(80).optional(),
+  /** Тексты о форматах: вступление под formatsTitle и описания над группами «Курсы» и «Семинары». */
+  formatsText: z
+    .strictObject({ intro: textBlock(500).optional(), courses: textBlock(900).optional(), seminars: textBlock(600).optional() })
+    .optional(),
   /** Текст для подраздела в подготовке. */
   preparingText: nonEmpty(200).optional(),
   /** Пробный видеоурок. Пока href = null, показывается муляж с пометкой «скоро». */

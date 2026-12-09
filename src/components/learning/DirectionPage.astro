@@ -65,7 +65,7 @@ const reviewItems = (await getReviewsForProducts([...courses, ...seminars])).map
 
       {
         d.status === 'active' ? (
-          <ProductColumns courses={courses} seminars={seminars} title={d.formatsTitle} />
+          <ProductColumns courses={courses} seminars={seminars} title={d.formatsTitle} text={d.formatsText} />
         ) : (
           <div class="prep-body">
             <p>{d.preparingText ?? 'Программа в подготовке'}</p>
