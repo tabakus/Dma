@@ -4,6 +4,7 @@
  * Слева — Deutsche Grammatik, справа — Sprachkurse für den Berufseinstieg. Весь блок — ссылка на страницу
  * подраздела; списки курсов и семинаров, видеоурок и подробности — уже там.
  * Заголовок раздела — home.yaml → directions; подразделы — src/data/directions.yaml.
+ * Строка под названием — formatsTitle подраздела (как над курсами на его странице), иначе lead.
  * Графика из языка логотипа: Grammatik — модули и круг (система), Berufseinstieg — ступени к кругу (путь в профессию).
  * Полоска и флажок в цветах флага Германии — у обоих подразделов (решение владельца 22.11.2026).
  * Фон — книжные полки в размытии (src/assets/library/shelves-bokeh.jpg); блоки — матовое стекло:
@@ -87,7 +88,7 @@ function countLine(courses: number, seminars: number): string | null {
                     </span>
                   )}
                 </span>
-                {d.status === 'active' && d.lead && <span class="lead">{d.lead}</span>}
+                {d.status === 'active' && (d.formatsTitle ?? d.lead) && <span class="lead">{d.formatsTitle ?? d.lead}</span>}
                 <span class="foot">
                   {d.status === 'active' ? (
                     count && <span class="meta">{count}</span>
