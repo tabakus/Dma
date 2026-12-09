@@ -131,4 +131,28 @@ Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSG
 
 Die von Ihnen im Kontaktformular eingegebenen Daten verbleiben bei uns, bis Sie uns zur Löschung auffordern, Ihre Einwilligung zur Speicherung widerrufen oder der Zweck für die Datenspeicherung entfällt (z. B. nach abgeschlossener Bearbeitung Ihrer Anfrage). Zwingende gesetzliche Bestimmungen – insbesondere Aufbewahrungsfristen – bleiben unberührt.
 
+### Anfrage- und Bewertungsformular: E-Mail-Versand über Brevo
+
+Die Angaben, die Sie über das Anfrageformular oder das Bewertungsformular auf dieser Website absenden, werden uns per E-Mail übermittelt. Für den Versand dieser E-Mails nutzen wir den Dienst Brevo. Anbieter ist die Sendinblue SAS (Brevo), 106 boulevard Haussmann, 75008 Paris, Frankreich.
+
+Dabei werden die von Ihnen eingegebenen Daten an Brevo übermittelt: beim Anfrageformular Name, E-Mail-Adresse, gegebenenfalls Telefonnummer und Nachricht sowie der gewählte Kurs oder das gewählte Seminar, beim Bewertungsformular die von Ihnen angegebene Unterschrift, Ihre E-Mail-Adresse, der Text der Bewertung und der betreffende Kurs oder das betreffende Seminar. Brevo verarbeitet diese Daten ausschließlich, um die E-Mail an uns zuzustellen. Die E-Mail wird über unsere Domain an unser Postfach weitergeleitet; die Weiterleitung erfolgt über Cloudflare (siehe Abschnitt „Hosting“).
+
+Die Nutzung von Brevo erfolgt auf Grundlage derselben Rechtsgrundlagen wie die Verarbeitung im Kontaktformular (Art. 6 Abs. 1 lit. b, lit. f bzw. lit. a DSGVO, siehe oben). Wir haben ein berechtigtes Interesse an einer zuverlässigen und sicheren Zustellung der an uns gerichteten Nachrichten.
+
+Mit Brevo besteht ein Vertrag über Auftragsverarbeitung (AVV) gemäß Art. 28 DSGVO. Weitere Informationen finden Sie in der Datenschutzerklärung von Brevo: [https://www.brevo.com/de/legal/privacypolicy/](https://www.brevo.com/de/legal/privacypolicy/).
+
+### Schutz vor Missbrauch des Formulars
+
+Um das Anfrage- und das Bewertungsformular vor massenhaften automatisierten Anfragen und vor doppelter Übermittlung zu schützen, speichern wir bei jeder Übermittlung kurzzeitig einen Prüfwert auf den Servern von Cloudflare. Dieser Prüfwert wird aus Ihrer IP-Adresse und einem Zeitfenster als Hashwert (SHA-256) berechnet; die IP-Adresse selbst wird dabei nicht gespeichert. Der Prüfwert wird nach etwa 10 Minuten automatisch gelöscht. Zusätzlich wird eine zufällig erzeugte Kennung der jeweiligen Übermittlung für 24 Stunden gespeichert, damit dieselbe Anfrage nicht mehrfach zugestellt wird.
+
+Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Wir haben ein berechtigtes Interesse daran, unser Formular vor Missbrauch zu schützen.
+
+### Bewertungen
+
+Auf den Seiten unserer Kurse und Seminare können Teilnehmerinnen und Teilnehmer eine Bewertung abgeben. Dabei erfassen wir die von Ihnen gewählte Unterschrift (z. B. Vorname und Initial des Nachnamens), Ihre E-Mail-Adresse, den Text der Bewertung und den betreffenden Kurs oder das betreffende Seminar. Die Bewertung wird uns per E-Mail übermittelt (siehe „E-Mail-Versand über Brevo“).
+
+Wir prüfen jede Bewertung vor der Veröffentlichung, insbesondere ob die Verfasserin bzw. der Verfasser an dem betreffenden Kurs oder Seminar teilgenommen hat. Veröffentlicht werden nur der Text der Bewertung und die von Ihnen angegebene Unterschrift; Ihre E-Mail-Adresse wird nicht veröffentlicht. Wir nutzen sie nur für Rückfragen zu Ihrer Bewertung und zur Prüfung.
+
+Die Veröffentlichung erfolgt auf Grundlage Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie im Bewertungsformular erteilen. Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, z. B. per E-Mail an uns. Die Bewertung wird dann von der Website entfernt. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Veröffentlichung bleibt vom Widerruf unberührt.
+
 Quelle: [https://www.e-recht24.de](https://www.e-recht24.de)
