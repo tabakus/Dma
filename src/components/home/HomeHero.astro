@@ -122,19 +122,6 @@ const chips = hero.chips.slice(0, 8);
     position: relative;
     white-space: nowrap;
   }
-  /* подчёркивание-«полка» под акцентным словом, рисуется при загрузке */
-  .accent::after {
-    content: '';
-    position: absolute;
-    left: 0.04em;
-    right: 0.04em;
-    bottom: 0.02em;
-    height: 0.07em;
-    border-radius: 99px;
-    background: var(--color-gold);
-    transform-origin: left;
-    animation: draw 0.9s 1.2s cubic-bezier(0.6, 0, 0.2, 1) both;
-  }
   .lead { margin: 0; max-width: 38ch; font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--color-sepia); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-2); }
   .more { display: flex; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
@@ -229,7 +216,6 @@ const chips = hero.chips.slice(0, 8);
 
   @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
   @keyframes unveil { from { opacity: 0; clip-path: inset(100% 0 0 0 round 999px 999px 1.25rem 1.25rem); } to { clip-path: inset(0 0 0 0 round 999px 999px 1.25rem 1.25rem); } }
-  @keyframes draw { from { transform: scaleX(0); } }
   @keyframes assemble {
     from { opacity: 0; translate: var(--dx) var(--dy); rotate: var(--r0); filter: blur(6px); }
     to { opacity: 1; translate: 0 0; rotate: var(--r); filter: blur(0); }
@@ -238,7 +224,7 @@ const chips = hero.chips.slice(0, 8);
   @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(0.7rem); opacity: 0; } 100% { opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .copy > *, .arch, .chips li, .accent::after, .scroll span { animation: none; }
+    .copy > *, .arch, .chips li, .scroll span { animation: none; }
   }
 
   /* ---------- Планшет и телефон ---------- */
