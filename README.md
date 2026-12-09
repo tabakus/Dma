@@ -20,7 +20,7 @@
 | Контент | Markdown + YAML, Astro Content Collections со схемами (Zod) |
 | Стили | Нативный CSS, дизайн-токены в `src/styles/tokens.css` (бренд-система v2.0 «Старинная библиотека», [docs/brand-system.md](docs/brand-system.md)) |
 | Интерактивность | TypeScript без клиентских фреймворков (только форма заявки) |
-| Заявки | Cloudflare Pages Functions → собственный SMTP-клиент на `cloudflare:sockets` (с реальным провайдером не проверен, см. [docs/smtp.md](docs/smtp.md)) |
+| Заявки | Cloudflare Pages Functions → собственный SMTP-клиент на `cloudflare:sockets`, провайдер Brevo (отправка проверена 09.12.2026, см. [docs/smtp.md](docs/smtp.md)) |
 | Хостинг | Cloudflare Pages, проект `deutschmitakzent` (подключён к `tabakus/dma`) |
 | Тесты | Встроенный в Node.js `node:test` (без дополнительных зависимостей) |
 
@@ -103,7 +103,7 @@ docs/                 архитектура, SMTP, открытые вопро�
 | `MAIL_FROM` | Secret (рекомендуется) | Отправитель, например `Deutsch mit Akzent <noreply@домен>` |
 | `MAIL_TO` | Secret (рекомендуется) | Получатель заявок |
 | `ALLOWED_ORIGINS` | Secret (рекомендуется) | Разрешённые источники через запятую, например `https://deutschmitakzent.de` |
-| `APPLICATION_KV` | KV binding | Ограничение частоты и защита от повторной отправки. Подключено в `wrangler.toml` (namespace `deutschmitakzent-application`, 09.12.2026); работа на сервере ещё проверяется реальной отправкой (В-3, В-11) |
+| `APPLICATION_KV` | KV binding | Ограничение частоты и защита от повторной отправки. Подключено в `wrangler.toml` (namespace `deutschmitakzent-application`, 09.12.2026); запись счётчиков в Production подтверждена 09.12.2026 |
 | `SITE_URL` | Build variable (необяз.) | Адрес сайта для canonical/sitemap; по умолчанию `https://deutschmitakzent.de` (`astro.config.mjs`) |
 
 Секреты хранятся только в защищённых переменных Cloudflare (`SMTP_PASSWORD` — тип Secret),
@@ -124,6 +124,6 @@ docs/                 архитектура, SMTP, открытые вопро�
 4. Каждый Pull Request получает preview-адрес; продакшен обновляется после слияния в `main`.
 5. Откат: Cloudflare Pages → Deployments → выбрать предыдущий деплой → Rollback.
 
-Перед публичным запуском формы нужны: проверка реальной отправки по [docs/smtp.md](docs/smtp.md)
-(Brevo, реквизиты заданы 09.12.2026; KV `APPLICATION_KV` подключено), юридические тексты (В-6…В-8).
+Отправка заявок и отзывов через Brevo проверена 09.12.2026 ([docs/smtp.md](docs/smtp.md)).
+Перед публичным запуском формы ещё нужны юридические тексты (В-6…В-8) и договор обработки данных (В-9).
 Домен подключён 21.11.2026.
