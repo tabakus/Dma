@@ -188,3 +188,11 @@ test('подраздел: видео без ссылки — муляж; ссы�
   assert.ok(!directionSchema.safeParse({ ...base, video: { ...base.video, href: 'http://example.org/v' } }).success);
   assert.ok(!directionSchema.safeParse({ ...base, path: 'deutsche-grammatik' }).success);
 });
+
+test('главная: предложения первого экрана требуют ровно две части рамки в [ ]', () => {
+  const hero = (text: string) => ({ hero: { ...minimalHome.hero, sentences: [{ topic: 'Perfekt', text }] } });
+  assert.ok(homeSchema.safeParse(hero('Ich [habe] gestern frei [gesprochen].')).success);
+  assert.ok(!homeSchema.safeParse(hero('Ich habe gestern frei gesprochen.')).success);
+  assert.ok(!homeSchema.safeParse(hero('Ich [habe] gestern frei gesprochen.')).success);
+  assert.ok(!homeSchema.safeParse(hero('[Ich] [habe] gestern [frei] gesprochen.')).success);
+});
