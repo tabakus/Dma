@@ -428,6 +428,9 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
     .grid { grid-template-columns: 1fr; gap: var(--space-6, 2.5rem); }
     .frame { justify-self: stretch; width: 100%; margin: 0; }
   }
+  @media (max-width: 40rem) {
+    .scroll { display: none; } /* полки «Ближайшие занятия» на телефоне нет */
+  }
   @media (max-width: 30rem) {
     .actions { flex-direction: column; align-items: stretch; gap: var(--space-2); }
     .actions .btn { width: 100%; }
