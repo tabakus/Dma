@@ -1,7 +1,7 @@
 ---
 /**
- * Мини-блок курса или семинара: матовое стекло поверх фото, название (сначала немецкое, под ним русское) и ключевые данные —
- * продолжительность и размер группы (старт и уровень не выводятся: решение владельца 13.12.2026). Только заполненные поля, ничего не подставляется.
+ * Мини-блок курса или семинара: матовое стекло поверх фото, только название (сначала немецкое) и краткое описание под ним
+ * (русское название). Старт, уровень, продолжительность, группа и стоимость — на странице продукта (решение владельца 13.12.2026).
  * Опубликованный продукт — ссылка на свою страницу (описание, план, стоимость, заявка);
  * анонс — тот же блок без ссылки, с пометкой «Скоро».
  */
@@ -20,10 +20,6 @@ const kind = product.collection === 'courses' ? 'course' : 'seminar';
 const Heading = `h${headingLevel}` as 'h3' | 'h4';
 const Root = linked ? 'a' : 'div';
 
-const facts = [
-  d.duration && { key: 'duration', label: 'Продолжительность', value: d.duration },
-  d.groupSize && { key: 'group', label: 'Группа', value: `до ${d.groupSize} человек` },
-].filter(Boolean) as { key: string; label: string; value: string }[];
 const titleId = `tile-${product.collection}-${product.id}`;
 ---
 
@@ -44,24 +40,10 @@ const titleId = `tile-${product.collection}-${product.id}`;
     }
   </span>
 
-  {
-    linked && facts.length > 0 && (
-      <dl class="facts">
-        {facts.map((f) => (
-          <div class={`fact fact-${f.key}`}>
-            <dt class="visually-hidden">{f.label}</dt>
-            <dd>{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-    )
-  }
-
   <span class="foot">
     {
       linked ? (
         <>
-          <span class="start">Подробнее и стоимость</span>
           <span class="go">
             <span class="visually-hidden">Открыть описание и стоимость</span>
             <ArrowIcon />
@@ -79,10 +61,10 @@ const titleId = `tile-${product.collection}-${product.id}`;
     --tint: var(--color-walnut);
     position: relative;
     display: grid;
-    grid-template-rows: 1fr auto auto;
+    grid-template-rows: 1fr auto;
     gap: var(--space-3);
     height: 100%;
-    min-height: 13rem;
+    min-height: 9.5rem;
     padding: clamp(1.15rem, 0.9rem + 0.8vw, 1.6rem);
     border-radius: calc(var(--radius) * 3);
     border: 1px solid var(--glass-border);
@@ -117,28 +99,12 @@ const titleId = `tile-${product.collection}-${product.id}`;
   }
   .sub { font-size: var(--text-small); color: var(--color-gold-light); }
 
-  .facts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; }
-  .fact dd {
-    margin: 0;
-    padding: 0.3rem 0.65rem;
-    border-radius: 999px;
-    border: 1px solid var(--glass-border);
-    background: color-mix(in srgb, var(--color-walnut-deep) 35%, transparent);
-    font-size: var(--text-caption);
-    font-weight: var(--weight-semibold);
-    white-space: nowrap;
-  }
-
   .foot {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--glass-border);
-    min-height: 3.5rem;
   }
-  .start { font-size: var(--text-small); font-weight: var(--weight-medium); }
   .go {
     display: grid;
     place-items: center;
@@ -163,7 +129,6 @@ const titleId = `tile-${product.collection}-${product.id}`;
     font-size: var(--text-caption);
     font-weight: var(--weight-semibold);
   }
-  .soon .foot { min-height: 0; padding-top: var(--space-2); }
 
   /* Телефон: все блоки одной высоты — название (до 2 строк), русское название (1 строка);
      стрелка или «Скоро» справа. Продолжительность, группа и стоимость — на странице продукта. */
@@ -190,7 +155,6 @@ const titleId = `tile-${product.collection}-${product.id}`;
       overflow: hidden;
     }
     .sub { display: block; font-size: var(--text-caption); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .facts, .start { display: none; }
     .foot { display: contents; }
     .go { grid-area: go; align-self: center; width: 2.25rem; height: 2.25rem; }
     .badge { grid-area: go; align-self: center; }
