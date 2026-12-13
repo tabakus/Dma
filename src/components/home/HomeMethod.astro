@@ -20,8 +20,10 @@ const { method: m } = Astro.props;
   <div class="container">
     <div class="top">
       <div class="head">
-        {m.eyebrow && <p class="eyebrow">{m.eyebrow}</p>}
-        <h2 id="method-title">{m.title}</h2>
+        <div class="title-block">
+          {m.eyebrow && <p class="eyebrow">{m.eyebrow}</p>}
+          <h2 id="method-title">{m.title}</h2>
+        </div>
         {
           m.intro && (
             <div class="intro-cols">
@@ -78,7 +80,8 @@ const { method: m } = Astro.props;
   }
   .top { margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
   .head { display: grid; gap: var(--space-3); }
-  .head > * { margin: 0; }
+  .head > *, .title-block > * { margin: 0; }
+  .title-block { display: grid; gap: var(--space-3); }
   .head h2 { max-width: 27ch; margin-bottom: var(--space-3); text-wrap: balance; }
   /* вступление — три колонки на всю ширину, над каждой тонкая золотая линия */
   .intro-cols {
@@ -153,13 +156,25 @@ const { method: m } = Astro.props;
     .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; }
     .steps li:nth-child(2n)::before { right: 0; }
   }
-  /* Телефон: фото сверху над текстом, шаги идут вертикально, путь — линия слева */
+  /* Телефон: заголовок лежит прямо на фото — на тёмной стене над книгой, слева от лампы.
+     Фото начинается под меткой «Методика», сверху и снизу растворяется в фоне; текст вступления — под фото. */
   @media (max-width: 47.99rem) {
-    .method { padding-top: 0; }
-    .method :global(.method-bg) { bottom: auto; height: 20rem; }
-    .method :global(.method-bg img) { object-position: 72% 40%; }
-    .scrim { background: linear-gradient(180deg, transparent 0, transparent 8rem, var(--color-walnut) 19.5rem); }
-    .top { padding-top: 18rem; }
+    .method { --ph-top: 6rem; --ph-h: 74vw; padding-top: 1.75rem; }
+    .method :global(.method-bg) { top: var(--ph-top); bottom: auto; height: var(--ph-h); }
+    .method :global(.method-bg img) { object-position: 85% 50%; }
+    .scrim {
+      background:
+        linear-gradient(180deg,
+          var(--color-walnut) 0,
+          var(--color-walnut) var(--ph-top),
+          color-mix(in srgb, var(--color-walnut) 55%, transparent) calc(var(--ph-top) + 9vw),
+          transparent calc(var(--ph-top) + 30vw),
+          transparent calc(var(--ph-top) + 52vw),
+          var(--color-walnut) calc(var(--ph-top) + var(--ph-h) - 2vw));
+    }
+    .title-block { min-height: calc(var(--ph-top) + var(--ph-h) - 1.75rem - 6vw); align-content: start; }
+    .head h2 { max-width: 62vw; font-size: min(var(--text-h2), 8.4vw); margin-bottom: 0; text-shadow: 0 2px 18px var(--color-walnut-deep); }
+    .head { gap: var(--space-4); }
   }
   @media (max-width: 36rem) {
     .steps { grid-template-columns: 1fr; gap: 0; }
