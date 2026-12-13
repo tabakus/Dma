@@ -33,12 +33,14 @@ content:
       - topic: "Passiv"
         text: "Die Regeln [werden] im Gespräch [geübt]."
 
-  upcoming:
-    eyebrow: "Ближайшие занятия"
-    title: "Возьмите тему с полки"                                               # [предложение]
-    allLink:
-      label: "Все курсы и семинары"
-      href: /deutsche-grammatik/
+  # Полка «Ближайшие занятия» убрана с главной (решение владельца 13.12.2026).
+  # Вернуть: раскомментировать.
+  # upcoming:
+  #   eyebrow: "Ближайшие занятия"
+  #   title: "Возьмите тему с полки"
+  #   allLink:
+  #     label: "Все курсы и семинары"
+  #     href: /deutsche-grammatik/
 
   directions:
     eyebrow: "Обучение"

@@ -123,7 +123,7 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
       )
     }
   </div>
-  <a class="scroll" href="#blizhajshie" aria-label="К ближайшим занятиям"><span aria-hidden="true"></span></a>
+  <a class="scroll" href="#obuchenie" aria-label="К разделу «Обучение»"><span aria-hidden="true"></span></a>
 </section>
 
 <script>
@@ -427,9 +427,6 @@ const sentences = hero.sentences.slice(0, 6).map((s) => {
     .photo { object-position: 62% 40%; translate: none; }
     .grid { grid-template-columns: 1fr; gap: var(--space-6, 2.5rem); }
     .frame { justify-self: stretch; width: 100%; margin: 0; }
-  }
-  @media (max-width: 40rem) {
-    .scroll { display: none; } /* полки «Ближайшие занятия» на телефоне нет */
   }
   @media (max-width: 30rem) {
     .actions { flex-direction: column; align-items: stretch; gap: var(--space-2); }
