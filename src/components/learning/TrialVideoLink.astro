@@ -69,4 +69,9 @@ const href = video.href ?? `${path}#probeurok`;
   .dark { background: transparent; color: var(--color-parchment); border-color: var(--color-parchment); }
   .dark:hover { color: var(--color-gold); border-color: var(--color-gold); }
   .dark .soon { background: color-mix(in srgb, var(--color-parchment) 14%, transparent); color: var(--color-parchment); }
+  /* самые узкие телефоны (320 px): плотнее, чтобы кнопка не раздвигала страницу */
+  @media (max-width: 22rem) {
+    .trial { max-width: 100%; gap: 0.45rem; padding-right: 0.7rem; font-size: 0.95rem; }
+    .label { white-space: normal; }
+  }
 </style>

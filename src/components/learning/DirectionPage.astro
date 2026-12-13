@@ -38,7 +38,7 @@ const reviewItems = (await getReviewsForProducts([...courses, ...seminars])).map
 
       <header class="head">
         <div class="titles">
-          <h1 id="direction-title" lang="de">{d.title}</h1>
+          <h1 id="direction-title" lang="de" class:list={{ oneline: d.title.length <= 20 }}>{d.title}</h1>
           {d.subtitle && <p class="subtitle">{d.subtitle}</p>}
           {d.status === 'active' && d.lead && <p class="lead">{d.lead}</p>}
           {
@@ -120,7 +120,7 @@ const reviewItems = (await getReviewsForProducts([...courses, ...seminars])).map
     justify-content: space-between;
     gap: var(--space-4);
   }
-  .titles { display: grid; gap: 0.5rem; max-width: 46rem; }
+  .titles { display: grid; gap: 0.5rem; max-width: 50rem; }
   .head-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
   .reviews-link {
     display: inline-flex;
@@ -161,6 +161,8 @@ const reviewItems = (await getReviewsForProducts([...courses, ...seminars])).map
     line-height: var(--leading-h1);
     text-shadow: 0 2px 24px var(--color-walnut-deep);
   }
+  /* короткое название (Deutsche Grammatik) — всегда одна строка: на узком экране шрифт уменьшается под ширину */
+  .titles h1.oneline { white-space: nowrap; font-size: min(var(--text-h1), calc((100vw - 2 * var(--gutter)) / 10.6)); }
   .subtitle { margin: 0; color: var(--color-gold-light); font-size: var(--text-lead); font-weight: var(--weight-medium); }
   .lead { margin: 0; color: var(--color-parchment); max-width: 44ch; }
   .benefit {

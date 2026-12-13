@@ -257,6 +257,11 @@ const short = (d: Date) => new Intl.DateTimeFormat(locale, { day: 'numeric', mon
     .name { font-size: 1.25rem; }
     .plank { display: none; }
   }
+  /* на телефоне полки нет: курсы и даты — на странице подраздела */
+  @media (max-width: 40rem) {
+    .upcoming { display: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .book, .book-link, .details { transition: none; }
     :global(.js) .shelf:not(.is-in) .book { opacity: 1; translate: none; }

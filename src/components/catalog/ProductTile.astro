@@ -175,6 +175,31 @@ const titleId = `tile-${product.collection}-${product.id}`;
   }
   .soon .foot { min-height: 0; padding-top: var(--space-2); }
 
+  /* Телефон: компактная строка — название слева, стрелка справа, данные одной строкой мелко */
+  @media (max-width: 40rem) {
+    .tile {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto;
+      grid-template-areas: 'names go' 'start start' 'facts facts';
+      gap: 0.45rem var(--space-3);
+      min-height: 0;
+      padding: 0.85rem 0.9rem 0.85rem 1rem;
+      border-radius: calc(var(--radius) * 2);
+    }
+    .names { grid-area: names; gap: 0.15rem; align-self: center; }
+    .title, .soon .title { font-size: 1.08rem; line-height: 1.25; }
+    .sub { font-size: var(--text-caption); line-height: 1.35; }
+    .facts { grid-area: facts; gap: 0; row-gap: 0.15rem; }
+    .fact dd { padding: 0; border: 0; background: none; font-weight: var(--weight-medium); color: var(--color-parchment); }
+    .fact + .fact::before { content: '·'; margin-inline: 0.45rem; color: var(--color-gold-light); }
+    .fact { display: flex; }
+    .foot { display: contents; }
+    .start { grid-area: start; font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-gold-light); }
+    .go { grid-area: go; align-self: center; width: 2.25rem; height: 2.25rem; }
+    .badge { grid-area: go; align-self: center; }
+    .soon { min-height: 0; grid-template-areas: 'names go'; row-gap: 0; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     a.tile:hover, a.tile:hover .go { transform: none; }
   }

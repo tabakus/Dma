@@ -73,7 +73,9 @@ const cards = [
             </li>
           ))}
         </ul>
-        <a class="btn btn-primary cta" href="#blizhajshie">Выбрать дату</a>
+        <a class="btn btn-primary cta cta-wide" href="#blizhajshie">Выбрать дату</a>
+        {/* на телефоне полки «Ближайшие занятия» нет: даты — на странице грамматики */}
+        <a class="btn btn-primary cta cta-phone" href="/deutsche-grammatik/">Выбрать дату</a>
       </div>
     </section>
   )
@@ -107,5 +109,10 @@ const cards = [
   .list dd { margin: 0; font-weight: var(--weight-semibold); text-align: right; }
   .count { margin: 0; font-size: var(--text-small); color: var(--color-gold-light); }
   .cta { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  .cta-phone { display: none; }
+  @media (max-width: 40rem) {
+    .cta-wide { display: none; }
+    .cta-phone { display: inline-flex; }
+  }
   @media (max-width: 52rem) { .cards { grid-template-columns: 1fr; } }
 </style>
