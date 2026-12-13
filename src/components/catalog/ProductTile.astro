@@ -61,12 +61,13 @@ const titleId = `tile-${product.collection}-${product.id}`;
     --tint: var(--color-walnut);
     position: relative;
     display: grid;
-    grid-template-rows: 1fr auto;
-    gap: var(--space-3);
-    height: 100%;
-    min-height: 9.5rem;
-    padding: clamp(1.15rem, 0.9rem + 0.8vw, 1.6rem);
-    border-radius: calc(var(--radius) * 3);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'names go';
+    align-items: center;
+    gap: 0 1rem;
+    height: 6.75rem; /* все блоки одной высоты */
+    padding: 0.9rem 1.1rem 0.9rem 1.3rem;
+    border-radius: calc(var(--radius) * 2.5);
     border: 1px solid var(--glass-border);
     background: color-mix(in srgb, var(--tint) 88%, transparent);
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-parchment) 12%, transparent), 0 30px 50px -36px #000;
@@ -86,31 +87,40 @@ const titleId = `tile-${product.collection}-${product.id}`;
   a.tile:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--color-gold) 80%, transparent); }
   a.tile:focus-visible { outline-offset: 4px; }
 
-  .names { display: grid; gap: 0.3rem; align-content: start; }
+  .names { grid-area: names; display: grid; gap: 0.2rem; align-content: center; min-width: 0; }
   .title {
     margin: 0;
-    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    font-size: 1.15rem;
     font-weight: 560;
     line-height: 1.2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
     letter-spacing: 0;
     color: var(--color-parchment);
     overflow-wrap: break-word;
     hyphens: auto; /* длинные немецкие слова (Pronominaladverbien) переносятся по слогам */
   }
-  .sub { font-size: var(--text-small); color: var(--color-gold-light); }
-
-  .foot {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-3);
+  .sub {
+    display: block;
+    font-size: var(--text-small);
+    line-height: 1.35;
+    color: var(--color-gold-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
+
+  .foot { display: contents; }
   .go {
+    grid-area: go;
     display: grid;
     place-items: center;
     flex: none;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.4rem;
+    height: 2.4rem;
     border-radius: 50%;
     background: var(--color-button-bg);
     color: var(--color-button-text);
@@ -118,10 +128,9 @@ const titleId = `tile-${product.collection}-${product.id}`;
   }
   a.tile:hover .go { transform: translateX(3px); background: var(--color-button-bg-hover); }
 
-  /* Анонс: спокойнее, без ссылки */
-  .soon { min-height: 9.5rem; }
-  .soon .title { font-size: clamp(1.1rem, 1rem + 0.35vw, 1.25rem); }
+  /* Анонс: без ссылки, вместо стрелки — «Скоро» */
   .badge {
+    grid-area: go;
     padding: 0.3rem 0.7rem;
     border-radius: 999px;
     border: 1px solid var(--glass-border);
@@ -130,35 +139,19 @@ const titleId = `tile-${product.collection}-${product.id}`;
     font-weight: var(--weight-semibold);
   }
 
-  /* Телефон: все блоки одной высоты — название (до 2 строк), русское название (1 строка);
-     стрелка или «Скоро» справа. Продолжительность, группа и стоимость — на странице продукта. */
+  /* Телефон: ещё компактнее, та же схема — название (до 2 строк), русское название (1 строка),
+     стрелка или «Скоро» справа. */
   @media (max-width: 40rem) {
     .tile {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-rows: auto;
-      grid-template-areas: 'names go';
-      align-content: center;
       gap: 0 0.75rem;
       height: 5.6rem;
-      min-height: 0;
       padding: 0.7rem 0.85rem 0.7rem 1rem;
       border-radius: calc(var(--radius) * 2);
     }
-    .names { grid-area: names; gap: 0.15rem; min-width: 0; }
-    .title, .soon .title {
-      font-size: 1.02rem;
-      line-height: 1.22;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      overflow: hidden;
-    }
-    .sub { display: block; font-size: var(--text-caption); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .foot { display: contents; }
-    .go { grid-area: go; align-self: center; width: 2.25rem; height: 2.25rem; }
-    .badge { grid-area: go; align-self: center; }
-    .soon { min-height: 0; }
+    .names { gap: 0.15rem; }
+    .title { font-size: 1.02rem; line-height: 1.22; }
+    .sub { font-size: var(--text-caption); }
+    .go { width: 2.25rem; height: 2.25rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {

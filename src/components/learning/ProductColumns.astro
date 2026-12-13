@@ -89,8 +89,11 @@ const groups: { kind: 'course' | 'seminar'; label: string; about?: string; items
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(0.75rem, 0.5rem + 0.8vw, 1.25rem);
   }
   .empty { margin: 0; color: var(--color-sepia); }
+  /* Компактные блоки одной высоты: 1 колонка на телефоне, 2 на планшете, 3 на широком экране */
+  @media (min-width: 40.01rem) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
