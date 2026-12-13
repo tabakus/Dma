@@ -30,7 +30,11 @@ const { products, emptyText } = Astro.props;
     margin: 0 0 var(--section-space);
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr; /* все ряды одной высоты — по самому высокому блоку */
     gap: clamp(0.75rem, 0.5rem + 0.8vw, 1.25rem);
   }
+  /* Компактные блоки одной высоты (без обрезки текста): 1 колонка до 896 px, 2 до 1280 px, 3 шире */
+  @media (min-width: 56rem) { .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
