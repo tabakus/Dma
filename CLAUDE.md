@@ -55,7 +55,7 @@
 | `functions/api/application.ts` | Backend | Cloudflare Pages Function `POST /api/application` (тонкая обёртка) | Нет |
 | `server/application/` | Backend | Логика заявки: проверки, защита, письмо | Нет |
 | `server/smtp/` | Backend | SMTP-клиент для Workers Runtime | Нет |
-| `public/` | Design | Статика как есть: `fonts/`, `assets/`, `_headers` | Нет |
+| `public/` | Design | Статика как есть: `fonts/`, `assets/`, `_headers`, `_redirects` (`/whatsapp` → чат WhatsApp школы, для рекламы) | Нет |
 | `tests/` | — | Тесты (`node --test`) | При изменении кода |
 | `docs/` | — | Архитектура, SMTP, открытые вопросы | При изменении архитектуры |
 
