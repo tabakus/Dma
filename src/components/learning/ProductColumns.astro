@@ -90,10 +90,11 @@ const groups: { kind: 'course' | 'seminar'; label: string; about?: string; items
     padding: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr; /* все ряды одной высоты — по самому высокому блоку */
     gap: clamp(0.75rem, 0.5rem + 0.8vw, 1.25rem);
   }
   .empty { margin: 0; color: var(--color-sepia); }
-  /* Компактные блоки одной высоты: 1 колонка на телефоне, 2 на планшете, 3 на широком экране */
-  @media (min-width: 40.01rem) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Компактные блоки одной высоты (без обрезки текста): 1 колонка до 896 px, 2 до 1280 px, 3 шире */
+  @media (min-width: 56rem) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
