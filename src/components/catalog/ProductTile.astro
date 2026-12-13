@@ -24,10 +24,10 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
 const Root = linked ? 'a' : 'div';
 
 const facts = [
-  d.level && { label: 'Уровень', value: d.level.join('–') },
-  d.duration && { label: 'Продолжительность', value: d.duration },
-  d.groupSize && { label: 'Группа', value: `до ${d.groupSize} человек` },
-].filter(Boolean) as { label: string; value: string }[];
+  d.level && { key: 'level', label: 'Уровень', value: d.level.join('–') },
+  d.duration && { key: 'duration', label: 'Продолжительность', value: d.duration },
+  d.groupSize && { key: 'group', label: 'Группа', value: `до ${d.groupSize} человек` },
+].filter(Boolean) as { key: string; label: string; value: string }[];
 const titleId = `tile-${product.collection}-${product.id}`;
 ---
 
@@ -52,7 +52,7 @@ const titleId = `tile-${product.collection}-${product.id}`;
     linked && facts.length > 0 && (
       <dl class="facts">
         {facts.map((f) => (
-          <div class="fact">
+          <div class={`fact fact-${f.key}`}>
             <dt class="visually-hidden">{f.label}</dt>
             <dd>{f.value}</dd>
           </div>
@@ -175,29 +175,41 @@ const titleId = `tile-${product.collection}-${product.id}`;
   }
   .soon .foot { min-height: 0; padding-top: var(--space-2); }
 
-  /* Телефон: компактная строка — название слева, стрелка справа, данные одной строкой мелко */
+  /* Телефон: все блоки одной высоты. Название (до 2 строк), русское название (1 строка),
+     строка «Старт … · уровень»; стрелка или «Скоро» справа. Продолжительность и группа — на странице курса. */
   @media (max-width: 40rem) {
     .tile {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       grid-template-rows: auto;
-      grid-template-areas: 'names go' 'start start' 'facts facts';
-      gap: 0.45rem var(--space-3);
+      grid-template-areas: 'names names go' 'start facts go';
+      align-content: center;
+      gap: 0.3rem 0.5rem;
+      height: 6.9rem;
       min-height: 0;
-      padding: 0.85rem 0.9rem 0.85rem 1rem;
+      padding: 0.7rem 0.85rem 0.7rem 1rem;
       border-radius: calc(var(--radius) * 2);
     }
-    .names { grid-area: names; gap: 0.15rem; align-self: center; }
-    .title, .soon .title { font-size: 1.08rem; line-height: 1.25; }
-    .sub { font-size: var(--text-caption); line-height: 1.35; }
-    .facts { grid-area: facts; gap: 0; row-gap: 0.15rem; }
-    .fact dd { padding: 0; border: 0; background: none; font-weight: var(--weight-medium); color: var(--color-parchment); }
-    .fact + .fact::before { content: '·'; margin-inline: 0.45rem; color: var(--color-gold-light); }
+    .names { grid-area: names; gap: 0.1rem; min-width: 0; }
+    .title, .soon .title {
+      font-size: 1.02rem;
+      line-height: 1.22;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+    }
+    .sub { display: block; font-size: var(--text-caption); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .facts { grid-area: facts; flex-wrap: nowrap; gap: 0; min-width: 0; overflow: hidden; }
+    .fact.fact-duration, .fact.fact-group { display: none; }
+    .fact dd { padding: 0; border: 0; background: none; font-weight: var(--weight-semibold); color: var(--color-parchment); }
+    .fact-level::before { content: '·'; margin-inline: 0 0.45rem; color: var(--color-gold-light); }
     .fact { display: flex; }
     .foot { display: contents; }
-    .start { grid-area: start; font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-gold-light); }
+    .start { grid-area: start; font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-gold-light); white-space: nowrap; }
     .go { grid-area: go; align-self: center; width: 2.25rem; height: 2.25rem; }
     .badge { grid-area: go; align-self: center; }
-    .soon { min-height: 0; grid-template-areas: 'names go'; row-gap: 0; }
+    .soon { min-height: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
