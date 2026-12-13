@@ -169,12 +169,15 @@ const { method: m } = Astro.props;
           var(--color-walnut) var(--ph-top),
           color-mix(in srgb, var(--color-walnut) 55%, transparent) calc(var(--ph-top) + 9vw),
           transparent calc(var(--ph-top) + 30vw),
-          transparent calc(var(--ph-top) + 52vw),
-          var(--color-walnut) calc(var(--ph-top) + var(--ph-h) - 2vw));
+          transparent calc(var(--ph-top) + var(--ph-h) - 16vw),
+          color-mix(in srgb, var(--color-walnut) 70%, transparent) calc(var(--ph-top) + var(--ph-h)),
+          var(--color-walnut) calc(var(--ph-top) + var(--ph-h)));
     }
-    .title-block { min-height: calc(var(--ph-top) + var(--ph-h) - 1.75rem - 6vw); align-content: start; }
+    /* золотая линия над вступлением — ровно по нижнему краю фото */
+    .title-block { min-height: calc(var(--ph-top) + var(--ph-h) - 1.75rem - var(--space-4)); align-content: start; }
     .head h2 { max-width: 62vw; font-size: min(var(--text-h2), 8.4vw); margin-bottom: 0; text-shadow: 0 2px 18px var(--color-walnut-deep); }
     .head { gap: var(--space-4); }
+    .intro-cols .intro { margin-top: 0; }
   }
   @media (max-width: 36rem) {
     .steps { grid-template-columns: 1fr; gap: 0; }
