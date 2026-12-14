@@ -154,7 +154,7 @@ test('главная: методика принимает вступление (
 test('настройки: headerCta необязательна и проверяется как внутренняя ссылка', () => {
   const base = {
     name: 'X', locale: 'ru', defaultDescription: 'D', contactEmail: null, nav: [{ label: 'Главная', href: '/' }], footerNav: [],
-    form: { title: 'T', labels: { name: 'a', email: 'b', phone: 'c', message: 'd', consent: 'e', submit: 'f', optional: 'g' },
+    form: { title: 'T', titleFor: { course: 'c', seminar: 's' }, labels: { name: 'a', email: 'b', phone: 'c', message: 'd', consent: 'e', submit: 'f', optional: 'g' },
       states: { sending: 'a', success: 'b', error: 'c', retry: 'd' }, errors: {} },
   };
   assert.ok(siteSchema.safeParse(base).success);

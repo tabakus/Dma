@@ -24,7 +24,7 @@ const id = (name: string) => `application-${name}`;
 ---
 
 <section class="application" aria-labelledby={id('title')}>
-  <h2 id={id('title')}>{form.title}: {productTitle}</h2>
+  <h2 id={id('title')}>{form.titleFor[productType]}: {productTitle.replace(/ – /g, '\u00A0– ')}</h2>
 
   <form
     class="application-form"
