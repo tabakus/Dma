@@ -15,6 +15,12 @@ export function formatDateRange(start: Date, end: Date, locale: string): string 
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).formatRange(start, end);
 }
 
+/** Дата с днём недели: «19 января 2027 г., вторник». */
+export function formatDateWeekday(date: Date, locale: string): string {
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(date);
+  return `${formatDate(date, locale)}, ${weekday}`;
+}
+
 /** Машиночитаемая дата для <time datetime>. */
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);

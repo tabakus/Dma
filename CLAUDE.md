@@ -66,7 +66,7 @@
 2. Заполни frontmatter **только реальными данными владельца**. Всегда обязательны: `title`, `status`,
    `direction` (`grammatik` | `beruf`). Для публикации (`status: published`) ещё обязательны `level`, `format`,
    `duration`, `summary`. Необязательные: `titleDe`, `order`, `start`, `end` (только вместе со `start` и не раньше него),
-   `schedule` (дни и время словами), `groupSize` (максимум человек), `price` (евро), `currency` (только `EUR`),
+   `schedule` (дни и время словами), `dates` (даты отдельных занятий списком, по возрастанию; не вместе со `start`/`end`) и `time` (время занятий), `groupSize` (максимум человек), `price` (евро), `currency` (только `EUR`),
    `cover` + `coverAlt`, `seo`. План курса — раздел в тексте `index.md`.
 3. Текст страницы — в теле `index.md` (Markdown), без HTML и без встроенных скриптов.
 4. Изображение-обложку положи в ту же папку и укажи `cover: ./cover.jpg` и `coverAlt`.
@@ -78,8 +78,8 @@
 ## Как добавить семинар
 
 То же самое в `src/content/seminars/` по образцу `_example-seminar/`. Всегда обязательны: `title`, `status`,
-`direction`; для публикации ещё `format`, `summary`. Необязательные: `titleDe`, `level`, `duration`, `schedule`, `groupSize`, `start`, `end`
-(только вместе со `start` и не раньше него), `price`, `order`, `cover` + `coverAlt`, `seo`.
+`direction`; для публикации ещё `format`, `summary`. Необязательные: `titleDe`, `level`, `duration`, `schedule`, `dates`, `time`, `groupSize`, `start`, `end`
+(только вместе со `start` и не раньше него; `dates` — вместо `start`/`end`, когда занятия идут не подряд), `price`, `order`, `cover` + `coverAlt`, `seo`.
 
 ## Подразделы обучения
 
