@@ -11,13 +11,13 @@ import { hasPage, productUrl, type Product } from '../../lib/products';
 interface Props {
   product: Product;
   /** Уровень заголовка названия: 3 на странице подраздела и в каталоге. */
-  headingLevel?: 3 | 4;
+  headingLevel?: 2 | 3 | 4;
 }
 const { product, headingLevel = 3 } = Astro.props;
 const d = product.data;
 const linked = hasPage(product);
 const kind = product.collection === 'courses' ? 'course' : 'seminar';
-const Heading = `h${headingLevel}` as 'h3' | 'h4';
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const Root = linked ? 'a' : 'div';
 
 const titleId = `tile-${product.collection}-${product.id}`;
