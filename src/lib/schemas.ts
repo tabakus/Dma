@@ -67,6 +67,13 @@ function productBase(image: ImageFn) {
     groupSize: z.number().int().min(1).max(100).optional(),
     /** Расписание словами, например «вторник и четверг, 18:30–20:00». */
     schedule: nonEmpty(120).optional(),
+    /**
+     * Даты отдельных занятий (YYYY-MM-DD), по возрастанию: на странице «Даты» — каждая с новой строки,
+     * с днём недели. Вместо start/end, когда занятия идут не подряд (например, 19 и 21 января).
+     */
+    dates: z.array(date).min(1).max(20).optional(),
+    /** Время занятий, например «18:00–19:30»: на странице отдельной строкой «Время». */
+    time: nonEmpty(40).optional(),
     price: price.optional(),
     currency: z.literal('EUR').default('EUR'),
     cover: image().optional(),
@@ -89,6 +96,20 @@ function startBeforeEnd(data: { start?: Date; end?: Date }, ctx: z.RefinementCtx
   }
   if (data.start && data.end && data.end < data.start) {
     ctx.addIssue({ code: 'custom', path: ['end'], message: 'end не может быть раньше start' });
+  }
+}
+
+/** Даты занятий (dates) — по возрастанию, без повторов и не вместе со start/end. */
+function datesRules(data: { dates?: Date[]; start?: Date; end?: Date }, ctx: z.RefinementCtx) {
+  if (!data.dates) return;
+  if (data.start || data.end) {
+    ctx.addIssue({ code: 'custom', path: ['dates'], message: 'dates не сочетается со start/end: укажите что-то одно' });
+  }
+  const dates = data.dates;
+  for (let i = 1; i < dates.length; i++) {
+    if (dates[i]!.getTime() <= dates[i - 1]!.getTime()) {
+      ctx.addIssue({ code: 'custom', path: ['dates', i], message: 'Даты в dates — по возрастанию и без повторов' });
+    }
   }
 }
 
@@ -123,6 +144,7 @@ export function courseSchema(image: ImageFn) {
       requireCoverAlt(data, ctx);
       publishedRequires(data, ctx, ['format', 'summary', 'level', 'duration']);
       startBeforeEnd(data, ctx);
+      datesRules(data, ctx);
     });
 }
 
@@ -143,6 +165,7 @@ export function seminarSchema(image: ImageFn) {
       requireCoverAlt(data, ctx);
       publishedRequires(data, ctx, ['format', 'summary']);
       startBeforeEnd(data, ctx);
+      datesRules(data, ctx);
     });
 }
 

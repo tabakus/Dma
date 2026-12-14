@@ -4,7 +4,7 @@
  * отсутствующие данные не подменяются заглушками.
  */
 import type { Product } from '../../lib/products';
-import { formatDate, formatDateRange, formatPrice, isoDate } from '../../lib/format';
+import { formatDate, formatDateRange, formatDateWeekday, formatPrice, isoDate } from '../../lib/format';
 import { getSiteSettings } from '../../lib/site';
 
 interface Props {
@@ -23,6 +23,19 @@ const end = d.end;
   {d.format && <><dt>Формат</dt><dd>{d.format}</dd></>}
   {d.groupSize && <><dt>Группа</dt><dd>до {d.groupSize} человек</dd></>}
   {d.duration && <><dt>Продолжительность</dt><dd>{d.duration}</dd></>}
+  {
+    d.dates && (
+      <>
+        <dt>{d.dates.length > 1 ? 'Даты' : 'Дата'}</dt>
+        <dd class="lines">
+          {d.dates.map((x) => (
+            <time datetime={isoDate(x)}>{formatDateWeekday(x, locale)}</time>
+          ))}
+        </dd>
+      </>
+    )
+  }
+  {d.time && <><dt>Время</dt><dd>{d.time}</dd></>}
   {
     d.start && (
       <>
@@ -45,4 +58,5 @@ const end = d.end;
   .product-facts { display: grid; gap: 0.85rem; margin: 0; }
   .product-facts dt { font-size: var(--text-caption); color: var(--color-gold-light); }
   .product-facts dd { margin: -0.7rem 0 0; font-weight: var(--weight-semibold); }
+  .product-facts .lines { display: grid; gap: 0.15rem; }
 </style>

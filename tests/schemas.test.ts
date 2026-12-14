@@ -66,6 +66,19 @@ test('семинар: end без start и end раньше start отклоня�
   assert.ok(seminar.safeParse({ ...base, start: '2027-01-02', end: '2027-01-03' }).success);
 });
 
+test('даты занятий (dates) и время (time): по возрастанию, без повторов, не вместе со start/end', () => {
+  const base = { title: 'S', status: 'draft', direction: 'grammatik', format: 'Online', summary: 'K' };
+  const ok = seminar.safeParse({ ...base, dates: ['2027-01-19', '2027-01-21'], time: '18:00–19:30' });
+  assert.ok(ok.success);
+  assert.ok(ok.data.dates?.[0] instanceof Date);
+  assert.ok(!seminar.safeParse({ ...base, dates: ['2027-01-21', '2027-01-19'] }).success);
+  assert.ok(!seminar.safeParse({ ...base, dates: ['2027-01-19', '2027-01-19'] }).success);
+  assert.ok(!seminar.safeParse({ ...base, dates: [] }).success);
+  assert.ok(!seminar.safeParse({ ...base, dates: ['2027-01-19'], start: '2027-01-19' }).success);
+  assert.ok(!seminar.safeParse({ ...base, time: '' }).success);
+  assert.ok(course.safeParse({ ...validCourse, dates: ['2027-01-05'], time: '10:00–11:30' }).success);
+});
+
 test('уровень с плюсом (B1+) допустим, произвольная строка — нет', () => {
   assert.ok(course.safeParse({ ...validCourse, level: ['B1+'] }).success);
   assert.ok(!course.safeParse({ ...validCourse, level: ['B1++'] }).success);

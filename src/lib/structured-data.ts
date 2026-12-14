@@ -23,6 +23,7 @@ export function productJsonLd(product: Product, url: string): Record<string, unk
     name: d.title,
     ...(d.summary && { description: d.summary }),
     url,
+    ...(d.dates && { startDate: isoDate(d.dates[0]), endDate: isoDate(d.dates[d.dates.length - 1]) }),
     ...(d.start && { startDate: isoDate(d.start) }),
     ...('end' in d && d.end && { endDate: isoDate(d.end) }),
     ...(offers && { offers }),
