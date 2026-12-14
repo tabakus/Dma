@@ -53,7 +53,7 @@ function countLine(courses: number, seminars: number): string | null {
       {
         items.map(({ direction, courses, seminars }, i) => {
           const d = direction.data;
-          const count = d.status === 'active' ? countLine(courses.length, seminars.length) : null;
+          const count = countLine(courses.length, seminars.length);
           const variant = i === 0 ? 'system' : 'path';
           return (
             <a class:list={['card', variant, d.status]} href={d.path} aria-labelledby={`dir-${direction.id}`}>
@@ -90,9 +90,10 @@ function countLine(courses: number, seminars: number): string | null {
                 </span>
                 {d.status === 'active' && (d.formatsTitle ?? d.lead) && <span class="lead">{d.formatsTitle ?? d.lead}</span>}
                 <span class="foot">
-                  {d.status === 'active' ? (
-                    count && <span class="meta">{count}</span>
+                  {count ? (
+                    <span class="meta">{count}</span>
                   ) : (
+                    d.status !== 'active' &&
                     <span class="pill">{d.preparingText ?? 'Программа в подготовке'}</span>
                   )}
                   <span class="go">
