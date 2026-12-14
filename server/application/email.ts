@@ -99,7 +99,7 @@ export function buildApplicationEmail(input: BuildEmailInput): EmailMessage {
   ];
 
   const lines = isReview ? reviewLines : [
-    `Новая заявка: ${TYPE_LABEL[product.type]} «${product.title}»`,
+    `Новая запись: ${TYPE_LABEL[product.type]} «${product.title}»`,
     '',
     `Имя: ${data.name}`,
     `Email: ${data.email}`,
@@ -113,7 +113,7 @@ export function buildApplicationEmail(input: BuildEmailInput): EmailMessage {
     'Согласие на обработку персональных данных: да',
   ];
   const body = lines.join('\r\n');
-  const subject = isReview ? `Отзыв: ${product.title}` : `Заявка: ${product.title}`;
+  const subject = isReview ? `Отзыв: ${product.title}` : `Запись: ${product.title}`;
 
   const headers = [
     `From: ${formatMailbox(mailFrom)}`,

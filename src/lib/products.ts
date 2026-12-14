@@ -61,8 +61,8 @@ export function productUrl(entry: Product): string {
   return `${PRODUCT_ROUTES[productType(entry)]}${entry.id}/`;
 }
 
-/** Каталог для серверной проверки заявок (src/pages/products.json.ts). */
+/** Каталог для серверной проверки записей (src/pages/products.json.ts); название — как в заголовке страницы (сначала немецкое). */
 export async function getCatalog(): Promise<CatalogEntry[]> {
   const [courses, seminars] = await Promise.all([getPublishedCourses(), getPublishedSeminars()]);
-  return [...courses, ...seminars].map((p) => ({ type: productType(p), slug: p.id, title: p.data.title }));
+  return [...courses, ...seminars].map((p) => ({ type: productType(p), slug: p.id, title: p.data.titleDe ?? p.data.title }));
 }

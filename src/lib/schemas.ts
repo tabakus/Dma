@@ -243,7 +243,10 @@ export const siteSchema = z.strictObject({
   /** Строка внизу подвала рядом с флажком Германии (например, «Онлайн-школа из Германии»); необязательная. */
   footerNote: nonEmpty(80).optional(),
   form: z.strictObject({
+    /** Заголовок страниц «спасибо» и «ошибка» после отправки формы. */
     title: nonEmpty(120),
+    /** Заголовок формы на странице продукта, перед названием: «Запись на курс: …», «Запись на семинар: …». */
+    titleFor: z.strictObject({ course: nonEmpty(60), seminar: nonEmpty(60) }),
     labels: z.strictObject({
       name: nonEmpty(60),
       email: nonEmpty(60),

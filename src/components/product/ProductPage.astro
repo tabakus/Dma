@@ -112,7 +112,7 @@ const reviews = (await getReviewsFor(product)).map((review) => ({ review }));
   <section class="signup-section" id="zayavka">
     <div class="container">
       <div class="form-panel">
-        <ApplicationForm productType={type} productSlug={product.id} productTitle={d.title} />
+        <ApplicationForm productType={type} productSlug={product.id} productTitle={d.titleDe ?? d.title} />
       </div>
     </div>
   </section>
