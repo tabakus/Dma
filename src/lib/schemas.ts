@@ -362,7 +362,7 @@ export const homeSchema = z.strictObject({
       ...sectionHead,
       name: nonEmpty(80).nullable().default(null),
       text: textBlock(800).nullable().default(null),
-      /** Цитаты автора: первая – слева, следующие – справа, последняя – отдельным блоком во всю ширину. */
+      /** Цитаты автора: первая – рядом с портретом, следующие – разворотом под ним, последняя – отдельным блоком во всю ширину. */
       quotes: z.array(nonEmpty(1500)).max(6).default([]),
       /** Подпись на месте будущей фотографии, пока её нет. */
       photoPlaceholder: nonEmpty(120).optional(),

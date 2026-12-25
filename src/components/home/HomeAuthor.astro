@@ -3,7 +3,7 @@
  * Преподаватель (якорь #avtor). Тексты — home.yaml → author.
  * Светлая «страница» (пергамент); место для фото оформлено как портрет в раме.
  * Фото, имя и биография пока не предоставлены: показывается аккуратное место для фотографии.
- * Цитаты (author.quotes) – книжный разворот под портретом: первая слева, следующие справа, последняя –
+ * Цитаты (author.quotes) – первая рядом с портретом, следующие – книжным разворотом под ним, последняя –
  * на бордовом «переплёте» во всю ширину.
  * Ничего не выдумывается: имя и ссылка появляются, только когда заданы в home.yaml.
  */
@@ -13,10 +13,12 @@ interface Props {
   author: NonNullable<HomeContent['author']>;
 }
 const { author: a } = Astro.props;
-const quotes = a.quotes.map((q) => q.split(/\n+/).map((p) => p.trim()).filter(Boolean));
+/** «чего-то», «когда-то» не рвутся на дефисе: после него ставится неразрывный соединитель. */
+const keep = (p: string) => p.trim().replace(/-(то|либо|нибудь)(?![а-яё])/g, '-\u2060$1');
+const quotes = a.quotes.map((q) => q.split(/\n+/).map(keep).filter(Boolean));
+const lead = quotes[0];
 const closing = quotes.length > 1 ? quotes[quotes.length - 1] : null;
-const spread = closing ? quotes.slice(0, -1) : quotes;
-const pages = [spread.slice(0, 1), spread.slice(1)].filter((p) => p.length > 0);
+const pages = quotes.slice(1, -1);
 ---
 
 <section class="author paper" id="avtor" aria-labelledby="author-title">
@@ -31,6 +33,15 @@ const pages = [spread.slice(0, 1), spread.slice(1)].filter((p) => p.length > 0);
       {a.name && <p class="role">{a.title}</p>}
       {a.text && <p class="text">{a.text}</p>}
       {
+        lead && (
+          <blockquote class="quote lead">
+            {lead.map((p) => (
+              <p>{p}</p>
+            ))}
+          </blockquote>
+        )
+      }
+      {
         a.link && (
           <a class="btn btn-secondary" href={a.link.href}>
             {a.link.label} <span aria-hidden="true">→</span>
@@ -41,28 +52,24 @@ const pages = [spread.slice(0, 1), spread.slice(1)].filter((p) => p.length > 0);
   </div>
 
   {
-    quotes.length > 0 && (
+    closing && (
       <div class="container quotes">
-        <div class:list={['spread', { single: pages.length === 1 }]}>
-          {pages.map((page) => (
-            <div class="leaf">
-              {page.map((q) => (
-                <blockquote class="quote">
-                  {q.map((p) => (
-                    <p>{p}</p>
-                  ))}
-                </blockquote>
-              ))}
-            </div>
-          ))}
-        </div>
-        {closing && (
-          <blockquote class="quote closing">
-            {closing.map((p) => (
-              <p>{p}</p>
+        {pages.length > 0 && (
+          <div class:list={['spread', { single: pages.length === 1 }]}>
+            {pages.map((q) => (
+              <blockquote class="quote leaf">
+                {q.map((p) => (
+                  <p>{p}</p>
+                ))}
+              </blockquote>
             ))}
-          </blockquote>
+          </div>
         )}
+        <blockquote class="quote closing">
+          {closing.map((p) => (
+            <p>{p}</p>
+          ))}
+        </blockquote>
       </div>
     )
   }
@@ -74,7 +81,7 @@ const pages = [spread.slice(0, 1), spread.slice(1)].filter((p) => p.length > 0);
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
     gap: clamp(2rem, 1rem + 4vw, 5rem);
-    align-items: center;
+    align-items: start;
   }
   .photo {
     position: relative;
@@ -107,7 +114,7 @@ const pages = [spread.slice(0, 1), spread.slice(1)].filter((p) => p.length > 0);
     font-size: var(--text-caption);
     color: var(--color-sepia);
   }
-  .body { display: grid; gap: var(--space-3); max-width: 38rem; }
+  .body { display: grid; gap: var(--space-3); max-width: 42rem; }
   .body > * { margin: 0; }
   .role { color: var(--color-muted); font-weight: var(--weight-medium); }
   .text { font-family: var(--font-display); font-size: var(--text-lead); line-height: var(--leading-lead); }
@@ -117,7 +124,8 @@ const pages = [spread.slice(0, 1), spread.slice(1)].filter((p) => p.length > 0);
   .quotes { display: grid; gap: clamp(2.5rem, 1.5rem + 3vw, 4rem); margin-top: clamp(3rem, 2rem + 4vw, 5.5rem); }
   .spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .spread.single { grid-template-columns: minmax(0, var(--text-width)); }
-  .leaf { display: grid; gap: clamp(2rem, 1.4rem + 1.6vw, 3rem); align-content: start; }
+  .leaf { align-content: start; }
+  .body > .lead { margin-top: var(--space-4); }
   .leaf:first-child:not(:last-child) { padding-right: clamp(1.75rem, 0.5rem + 3vw, 3.5rem); }
   .leaf + .leaf { padding-left: clamp(1.75rem, 0.5rem + 3vw, 3.5rem); border-left: 1px solid var(--color-line); }
   .quote { margin: 0; display: grid; gap: var(--space-3); }
