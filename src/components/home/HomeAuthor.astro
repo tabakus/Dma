@@ -3,8 +3,8 @@
  * Преподаватель (якорь #avtor). Тексты — home.yaml → author.
  * Светлая «страница» (пергамент); место для фото оформлено как портрет в раме.
  * Фото, имя и биография пока не предоставлены: показывается аккуратное место для фотографии.
- * Цитаты (author.quotes) – первая рядом с портретом, следующие – книжным разворотом под ним, последняя –
- * на бордовом «переплёте» во всю ширину.
+ * Цитаты (author.quotes) – листы на одной сетке с портретом: первая рядом с ним, следующие ниже,
+ * последняя – на бордовом «переплёте» во всю ширину.
  * Ничего не выдумывается: имя и ссылка появляются, только когда заданы в home.yaml.
  */
 import type { HomeContent } from '../../lib/site';
@@ -13,34 +13,18 @@ interface Props {
   author: NonNullable<HomeContent['author']>;
 }
 const { author: a } = Astro.props;
-/** «чего-то», «когда-то» не рвутся на дефисе: после него ставится неразрывный соединитель. */
-const keep = (p: string) => p.trim().replace(/-(то|либо|нибудь)(?![а-яё])/g, '-\u2060$1');
+/** «чего-то», «когда-то» не рвутся на дефисе: после него ставится неразрывный соединитель; тире не начинает строку. */
+const keep = (p: string) => p.trim().replace(/-(то|либо|нибудь)(?![а-яё])/g, '-\u2060$1').replace(/ – /g, '\u00A0– ');
 const quotes = a.quotes.map((q) => q.split(/\n+/).map(keep).filter(Boolean));
-const lead = quotes[0];
-const closing = quotes.length > 1 ? quotes[quotes.length - 1] : null;
-const pages = quotes.slice(1, -1);
 ---
 
 <section class="author paper" id="avtor" aria-labelledby="author-title">
-  <div class="container grid">
-    <div class="photo" role="img" aria-label={a.photoPlaceholder ?? 'Место для фотографии преподавателя'}>
-      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
-      {a.photoPlaceholder && <span class="caption" aria-hidden="true">{a.photoPlaceholder}</span>}
-    </div>
-    <div class="body">
+  <div class="container">
+    <header class="head">
       {a.eyebrow && <p class="eyebrow">{a.eyebrow}</p>}
       <h2 id="author-title">{a.name ?? a.title}</h2>
       {a.name && <p class="role">{a.title}</p>}
       {a.text && <p class="text">{a.text}</p>}
-      {
-        lead && (
-          <blockquote class="quote lead">
-            {lead.map((p) => (
-              <p>{p}</p>
-            ))}
-          </blockquote>
-        )
-      }
       {
         a.link && (
           <a class="btn btn-secondary" href={a.link.href}>
@@ -48,58 +32,48 @@ const pages = quotes.slice(1, -1);
           </a>
         )
       }
+    </header>
+    <div class="grid">
+      <div class="photo" role="img" aria-label={a.photoPlaceholder ?? 'Место для фотографии преподавателя'}>
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+        {a.photoPlaceholder && <span class="caption" aria-hidden="true">{a.photoPlaceholder}</span>}
+      </div>
+      {
+        quotes.map((q, i) => (
+          <blockquote class:list={['quote', { closing: i > 0 && i === quotes.length - 1, wide: quotes.length === 3 && i === 1 }]}>
+            {q.map((p) => (
+              <p>{p}</p>
+            ))}
+          </blockquote>
+        ))
+      }
     </div>
   </div>
-
-  {
-    closing && (
-      <div class="container quotes">
-        {pages.length > 0 && (
-          <div class:list={['spread', { single: pages.length === 1 }]}>
-            {pages.map((q) => (
-              <blockquote class="quote leaf">
-                {q.map((p) => (
-                  <p>{p}</p>
-                ))}
-              </blockquote>
-            ))}
-          </div>
-        )}
-        <blockquote class="quote closing">
-          {closing.map((p) => (
-            <p>{p}</p>
-          ))}
-        </blockquote>
-      </div>
-    )
-  }
 </section>
 
 <style>
   .author { padding-block: var(--section-space); scroll-margin-top: 7.75rem; }
-  .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-    gap: clamp(2rem, 1rem + 4vw, 5rem);
-    align-items: start;
-  }
+  .head { display: grid; gap: var(--space-3); max-width: 42rem; margin-bottom: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); }
+  .head > * { margin: 0; }
+  .role { color: var(--color-muted); font-weight: var(--weight-medium); }
+  .text { font-family: var(--font-display); font-size: var(--text-lead); line-height: var(--leading-lead); }
+  .head .btn { justify-self: start; }
+
+  /* Одна сетка для портрета и цитат: у всех строк общие края и одинаковые промежутки. */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(1rem, 0.6rem + 1vw, 1.5rem); }
   .photo {
     position: relative;
-    aspect-ratio: 4 / 5;
-    max-width: 22rem;
-    width: 100%;
-    background:
-      radial-gradient(ellipse at 50% 35%, var(--color-walnut-raised), var(--color-walnut) 75%);
+    min-height: 100%;
+    background: radial-gradient(ellipse at 50% 35%, var(--color-walnut-raised), var(--color-walnut) 75%);
     border: 1px solid var(--color-gold);
+    border-radius: var(--radius);
     outline: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
     outline-offset: -0.6rem;
-    box-shadow: 0 0 0 0.55rem var(--color-walnut), 0 0 0 calc(0.55rem + 1px) var(--color-gold), 0 40px 60px -30px color-mix(in srgb, var(--color-umber) 80%, transparent);
-    margin: 0.6rem;
     display: grid;
     place-items: center;
     overflow: hidden;
   }
-  .mark { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 30%; }
+  .mark { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 30%; max-width: 7rem; }
   .mark i, .mark b { aspect-ratio: 1; border-radius: 3px; }
   .mark i:nth-child(1) { background: var(--color-parchment); }
   .mark i:nth-child(2) { border: 1px solid var(--color-gold); }
@@ -107,55 +81,47 @@ const pages = quotes.slice(1, -1);
   .mark b { background: var(--color-accent); border-radius: 50%; }
   .caption {
     position: absolute;
-    left: 1rem;
-    right: 1rem;
-    bottom: 1.5rem;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.75rem;
     text-align: center;
     font-size: var(--text-caption);
     color: var(--color-sepia);
   }
-  .body { display: grid; gap: var(--space-3); max-width: 42rem; }
-  .body > * { margin: 0; }
-  .role { color: var(--color-muted); font-weight: var(--weight-medium); }
-  .text { font-family: var(--font-display); font-size: var(--text-lead); line-height: var(--leading-lead); }
-  .body .btn { justify-self: start; margin-top: var(--space-2); }
 
-  /* ---------- Цитаты: книжный разворот ---------- */
-  .quotes { display: grid; gap: clamp(2.5rem, 1.5rem + 3vw, 4rem); margin-top: clamp(3rem, 2rem + 4vw, 5.5rem); }
-  .spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .spread.single { grid-template-columns: minmax(0, var(--text-width)); }
-  .leaf { align-content: start; }
-  .body > .lead { margin-top: var(--space-4); }
-  .leaf:first-child:not(:last-child) { padding-right: clamp(1.75rem, 0.5rem + 3vw, 3.5rem); }
-  .leaf + .leaf { padding-left: clamp(1.75rem, 0.5rem + 3vw, 3.5rem); border-left: 1px solid var(--color-line); }
-  .quote { margin: 0; display: grid; gap: var(--space-3); }
-  .quote p { margin: 0; font-family: var(--font-display); font-size: var(--text-body); line-height: 1.65; }
+  /* ---------- Цитаты: листы бумаги, последняя – бордовый переплёт ---------- */
+  .quote {
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding: clamp(1.5rem, 1rem + 1.8vw, 2.75rem);
+    background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+  }
+  .quote p { margin: 0; font-family: var(--font-display); font-size: var(--text-body); line-height: 1.65; text-wrap: pretty; }
   .quote::before {
     content: '«' / '';
     height: 0.62em;
     font-family: var(--font-display);
-    font-size: 4.5rem;
+    font-size: 4rem;
     line-height: 0.35;
     color: var(--color-oxblood);
   }
+  .wide, .closing { grid-column: 1 / -1; }
   .closing {
-    position: relative;
-    padding: clamp(2.25rem, 1.5rem + 3vw, 4rem) clamp(1.5rem, 0.5rem + 5vw, 5.5rem);
+    padding-block: clamp(1.75rem, 1rem + 2.8vw, 3.25rem);
     background: linear-gradient(120deg, var(--color-oxblood), color-mix(in srgb, var(--color-oxblood) 62%, var(--color-walnut)));
-    border: 1px solid var(--color-gold);
-    border-radius: var(--radius);
+    border-color: var(--color-gold);
     outline: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
     outline-offset: -0.6rem;
-    box-shadow: 0 40px 60px -36px color-mix(in srgb, var(--color-umber) 80%, transparent);
   }
   .closing::before { color: var(--color-gold); }
-  .closing p { font-size: var(--text-h3); line-height: 1.45; color: var(--color-parchment); text-wrap: pretty; }
+  .closing p { font-size: var(--text-h3); line-height: 1.45; color: var(--color-parchment); }
 
-  @media (max-width: 48rem) {
-    .spread { grid-template-columns: 1fr; gap: 2rem; }
-    .leaf:first-child:not(:last-child) { padding-right: 0; }
-    .leaf + .leaf { padding-left: 0; padding-top: 2rem; border-left: 0; border-top: 1px solid var(--color-line); }
+  @media (max-width: 60rem) {
     .grid { grid-template-columns: 1fr; }
-    .photo { max-width: 15rem; aspect-ratio: 1; }
+    .photo { min-height: 0; aspect-ratio: 4 / 3; width: 100%; max-height: 24rem; }
   }
 </style>
