@@ -81,7 +81,7 @@ test('даты занятий (dates) и время (time): по возраст�
 
 test('фраза вместо дат (datesNote): только без dates и start/end', () => {
   const noDates = { ...validCourse, start: undefined, end: undefined };
-  const datesNote = 'Идёт набор';
+  const datesNote = 'Идёт набор. Старт после набора группы';
   assert.ok(course.safeParse({ ...noDates, datesNote }).success);
   assert.ok(!course.safeParse({ ...noDates, datesNote: '' }).success);
   assert.ok(!course.safeParse({ ...noDates, datesNote, start: '2027-01-05' }).success);
