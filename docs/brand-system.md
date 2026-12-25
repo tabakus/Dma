@@ -126,7 +126,7 @@
 
 | Файл `src/assets/library/` | Где |
 | --- | --- |
-| `hero-online-lesson.jpg` | Первый экран главной (десктоп и телефон); `hero-reader-hd.png`, `hero-reader-tall.jpg`, `hero-reader.jpg` — прежние кадры, не используются |
+| `hero-online-lesson.jpg` | Первый экран главной (десктоп и телефон), заменён 25.12.2026; `hero-online-lesson-old.jpg` – прежний вариант от 09.12.2026, сохранён по просьбе владельца; `hero-reader-hd.png`, `hero-reader-tall.jpg`, `hero-reader.jpg` — прежние кадры, не используются |
 | `shelves-bokeh.jpg` | Фон блоков «Обучение» на главной и страниц подразделов |
 | `desk-lamp.jpg` | Блок «Методика» |
 | `spines.jpg` | Разделитель-полка (`ShelfDivider.astro`) |
