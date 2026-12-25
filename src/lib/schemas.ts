@@ -74,6 +74,8 @@ function productBase(image: ImageFn) {
     dates: z.array(date).min(1).max(20).optional(),
     /** Время занятий, например «18:00–19:30»: на странице отдельной строкой «Время». */
     time: nonEmpty(40).optional(),
+    /** Фраза вместо дат, пока группа набирается: в строке «Даты». Не вместе с dates и start/end. */
+    datesNote: nonEmpty(120).optional(),
     price: price.optional(),
     currency: z.literal('EUR').default('EUR'),
     cover: image().optional(),
@@ -99,8 +101,11 @@ function startBeforeEnd(data: { start?: Date; end?: Date }, ctx: z.RefinementCtx
   }
 }
 
-/** Даты занятий (dates) — по возрастанию, без повторов и не вместе со start/end. */
-function datesRules(data: { dates?: Date[]; start?: Date; end?: Date }, ctx: z.RefinementCtx) {
+/** Даты занятий (dates) — по возрастанию, без повторов и не вместе со start/end; datesNote — только без дат. */
+function datesRules(data: { dates?: Date[]; datesNote?: string; start?: Date; end?: Date }, ctx: z.RefinementCtx) {
+  if (data.datesNote && (data.dates || data.start || data.end)) {
+    ctx.addIssue({ code: 'custom', path: ['datesNote'], message: 'datesNote ставится вместо дат: уберите dates/start/end или datesNote' });
+  }
   if (!data.dates) return;
   if (data.start || data.end) {
     ctx.addIssue({ code: 'custom', path: ['dates'], message: 'dates не сочетается со start/end: укажите что-то одно' });

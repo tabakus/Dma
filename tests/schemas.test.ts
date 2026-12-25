@@ -79,6 +79,15 @@ test('даты занятий (dates) и время (time): по возраст�
   assert.ok(course.safeParse({ ...validCourse, dates: ['2027-01-05'], time: '10:00–11:30' }).success);
 });
 
+test('фраза вместо дат (datesNote): только без dates и start/end', () => {
+  const noDates = { ...validCourse, start: undefined, end: undefined };
+  const datesNote = 'Идёт набор. Старт после набора группы';
+  assert.ok(course.safeParse({ ...noDates, datesNote }).success);
+  assert.ok(!course.safeParse({ ...noDates, datesNote: '' }).success);
+  assert.ok(!course.safeParse({ ...noDates, datesNote, start: '2027-01-05' }).success);
+  assert.ok(!course.safeParse({ ...noDates, datesNote, dates: ['2027-01-05'] }).success);
+});
+
 test('уровень с плюсом (B1+) допустим, произвольная строка — нет', () => {
   assert.ok(course.safeParse({ ...validCourse, level: ['B1+'] }).success);
   assert.ok(!course.safeParse({ ...validCourse, level: ['B1++'] }).success);
