@@ -140,6 +140,9 @@ test('главная: автор без имени и текста допуст�
   const r = homeSchema.parse({ ...minimalHome, author: { title: 'Автор методики' } });
   assert.equal(r.author?.name, null);
   assert.equal(r.author?.text, null);
+  assert.deepEqual(r.author?.quotes, []);
+  assert.ok(homeSchema.safeParse({ ...minimalHome, author: { title: 'А', quotes: ['Цитата'] } }).success);
+  assert.ok(!homeSchema.safeParse({ ...minimalHome, author: { title: 'А', quotes: [''] } }).success);
 });
 
 test('главная: методика требует хотя бы двух шагов, опечатка в поле отклоняется', () => {

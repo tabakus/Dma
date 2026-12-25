@@ -3,6 +3,8 @@
  * Преподаватель (якорь #avtor). Тексты — home.yaml → author.
  * Светлая «страница» (пергамент); место для фото оформлено как портрет в раме.
  * Фото, имя и биография пока не предоставлены: показывается аккуратное место для фотографии.
+ * Цитаты (author.quotes) – книжный разворот под портретом: первая слева, следующие справа, последняя –
+ * на бордовом «переплёте» во всю ширину.
  * Ничего не выдумывается: имя и ссылка появляются, только когда заданы в home.yaml.
  */
 import type { HomeContent } from '../../lib/site';
@@ -11,6 +13,10 @@ interface Props {
   author: NonNullable<HomeContent['author']>;
 }
 const { author: a } = Astro.props;
+const quotes = a.quotes.map((q) => q.split(/\n+/).map((p) => p.trim()).filter(Boolean));
+const closing = quotes.length > 1 ? quotes[quotes.length - 1] : null;
+const spread = closing ? quotes.slice(0, -1) : quotes;
+const pages = [spread.slice(0, 1), spread.slice(1)].filter((p) => p.length > 0);
 ---
 
 <section class="author paper" id="avtor" aria-labelledby="author-title">
@@ -33,6 +39,33 @@ const { author: a } = Astro.props;
       }
     </div>
   </div>
+
+  {
+    quotes.length > 0 && (
+      <div class="container quotes">
+        <div class:list={['spread', { single: pages.length === 1 }]}>
+          {pages.map((page) => (
+            <div class="leaf">
+              {page.map((q) => (
+                <blockquote class="quote">
+                  {q.map((p) => (
+                    <p>{p}</p>
+                  ))}
+                </blockquote>
+              ))}
+            </div>
+          ))}
+        </div>
+        {closing && (
+          <blockquote class="quote closing">
+            {closing.map((p) => (
+              <p>{p}</p>
+            ))}
+          </blockquote>
+        )}
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -79,7 +112,41 @@ const { author: a } = Astro.props;
   .role { color: var(--color-muted); font-weight: var(--weight-medium); }
   .text { font-family: var(--font-display); font-size: var(--text-lead); line-height: var(--leading-lead); }
   .body .btn { justify-self: start; margin-top: var(--space-2); }
+
+  /* ---------- Цитаты: книжный разворот ---------- */
+  .quotes { display: grid; gap: clamp(2.5rem, 1.5rem + 3vw, 4rem); margin-top: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spread.single { grid-template-columns: minmax(0, var(--text-width)); }
+  .leaf { display: grid; gap: clamp(2rem, 1.4rem + 1.6vw, 3rem); align-content: start; }
+  .leaf:first-child:not(:last-child) { padding-right: clamp(1.75rem, 0.5rem + 3vw, 3.5rem); }
+  .leaf + .leaf { padding-left: clamp(1.75rem, 0.5rem + 3vw, 3.5rem); border-left: 1px solid var(--color-line); }
+  .quote { margin: 0; display: grid; gap: var(--space-3); }
+  .quote p { margin: 0; font-family: var(--font-display); font-size: var(--text-body); line-height: 1.65; }
+  .quote::before {
+    content: '«' / '';
+    height: 0.62em;
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    line-height: 0.35;
+    color: var(--color-oxblood);
+  }
+  .closing {
+    position: relative;
+    padding: clamp(2.25rem, 1.5rem + 3vw, 4rem) clamp(1.5rem, 0.5rem + 5vw, 5.5rem);
+    background: linear-gradient(120deg, var(--color-oxblood), color-mix(in srgb, var(--color-oxblood) 62%, var(--color-walnut)));
+    border: 1px solid var(--color-gold);
+    border-radius: var(--radius);
+    outline: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+    outline-offset: -0.6rem;
+    box-shadow: 0 40px 60px -36px color-mix(in srgb, var(--color-umber) 80%, transparent);
+  }
+  .closing::before { color: var(--color-gold); }
+  .closing p { font-size: var(--text-h3); line-height: 1.45; color: var(--color-parchment); text-wrap: pretty; }
+
   @media (max-width: 48rem) {
+    .spread { grid-template-columns: 1fr; gap: 2rem; }
+    .leaf:first-child:not(:last-child) { padding-right: 0; }
+    .leaf + .leaf { padding-left: 0; padding-top: 2rem; border-left: 0; border-top: 1px solid var(--color-line); }
     .grid { grid-template-columns: 1fr; }
     .photo { max-width: 15rem; aspect-ratio: 1; }
   }
